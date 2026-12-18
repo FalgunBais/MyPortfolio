@@ -1686,13 +1686,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 17. Easter Egg: "VICE" Cheat Code or 5x Brand Click -> Six-Star Overdrive Mode
+  // 17. Easter Eggs Suite:
+  //     - "vice" / 5x FB//27 logo -> Six-Star Overdrive & Cop Car Chase
+  //     - "hesoyam" -> +100% Focus / +$250K Dev Bounty
+  //     - "vhs" / 3x hero title click -> 1986 VHS Camcorder Mode
+  //     - "respect" or ArrowUp ArrowUp ArrowDown ArrowDown -> Mission Passed!
+  //     - Clicking empty background with the G17 cursor -> Muzzle flash + shell casing!
   (() => {
     let keyBuffer = '';
+    let arrowSeq = [];
     let brandClicks = 0;
     let brandResetTimer = 0;
+    let titleClicks = 0;
+    let titleResetTimer = 0;
     let overdriveActive = false;
+    let vhsActive = false;
     let hudEl = null;
+    let vhsOverlayEl = null;
+    let vhsHudEl = null;
+    let bgShots = 0;
+
+    const showCheatToast = (title, body) => {
+      const existing = document.getElementById('vice-cheat-toast');
+      if (existing) existing.remove();
+      const toast = document.createElement('div');
+      toast.id = 'vice-cheat-toast';
+      toast.className = 'cheat-toast';
+      toast.setAttribute('role', 'status');
+      toast.innerHTML = `<strong>${title}</strong><span>${body}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 3000);
+    };
 
     const disableOverdrive = () => {
       overdriveActive = false;
@@ -1738,18 +1762,86 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
+    const toggleVhsMode = () => {
+      vhsActive = !vhsActive;
+      document.body.classList.toggle('is-vhs-mode', vhsActive);
+
+      if (vhsActive) {
+        vhsOverlayEl = document.createElement('div');
+        vhsOverlayEl.className = 'vhs-overlay';
+        vhsOverlayEl.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(vhsOverlayEl);
+
+        vhsHudEl = document.createElement('div');
+        vhsHudEl.className = 'vhs-hud';
+        vhsHudEl.innerHTML = `
+          <span class="vhs-rec-dot" aria-hidden="true"></span>
+          <span>PLAY &#9658; // DEC 18 1986</span>
+          <button type="button" class="vhs-eject-btn">EJECT</button>
+        `;
+        document.body.appendChild(vhsHudEl);
+        vhsHudEl.querySelector('.vhs-eject-btn')?.addEventListener('click', toggleVhsMode);
+      } else {
+        if (vhsOverlayEl) { vhsOverlayEl.remove(); vhsOverlayEl = null; }
+        if (vhsHudEl) { vhsHudEl.remove(); vhsHudEl = null; }
+      }
+    };
+
+    const triggerMissionPassed = () => {
+      const old = document.getElementById('mission-passed-banner');
+      if (old) old.remove();
+      const banner = document.createElement('div');
+      banner.id = 'mission-passed-banner';
+      banner.className = 'mission-passed-banner';
+      banner.setAttribute('role', 'status');
+      banner.innerHTML = `
+        <div class="mission-passed-inner">
+          <span class="mission-passed-title">MISSION PASSED!</span>
+          <span class="mission-passed-sub">RESPECT + // FULL-STACK READY FOR HIRE</span>
+        </div>
+      `;
+      document.body.appendChild(banner);
+      if (window.__viceTriggerSkylineFireworks) {
+        window.__viceTriggerSkylineFireworks();
+      }
+      setTimeout(() => { banner.remove(); }, 3200);
+    };
+
+    // Keyboard Cheat Listener
     window.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (e.key && e.key.startsWith('Arrow')) {
+        arrowSeq.push(e.key);
+        if (arrowSeq.length > 4) arrowSeq.shift();
+        if (arrowSeq.join(',') === 'ArrowUp,ArrowUp,ArrowDown,ArrowDown') {
+          arrowSeq = [];
+          triggerMissionPassed();
+        }
+        return;
+      }
+
       if (e.key && e.key.length === 1) {
-        keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-8);
+        keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-12);
         if (keyBuffer.endsWith('vice')) {
           keyBuffer = '';
           enableOverdrive();
+        } else if (keyBuffer.endsWith('hesoyam')) {
+          keyBuffer = '';
+          showCheatToast('CHEAT ACTIVATED // HESOYAM', '+100% COFFEE · +100% FOCUS · +$250,000');
+          if (window.__viceTriggerSkylineFireworks) window.__viceTriggerSkylineFireworks();
+        } else if (keyBuffer.endsWith('vhs') || keyBuffer.endsWith('retro')) {
+          keyBuffer = '';
+          toggleVhsMode();
+        } else if (keyBuffer.endsWith('respect') || keyBuffer.endsWith('mission')) {
+          keyBuffer = '';
+          triggerMissionPassed();
         }
       }
     });
 
+    // 5x Brand Click -> Overdrive
     const navBrand = document.querySelector('.floating-nav .brand');
     if (navBrand) {
       navBrand.addEventListener('click', (e) => {
@@ -1762,6 +1854,72 @@ document.addEventListener('DOMContentLoaded', () => {
           enableOverdrive();
         }
       });
+    }
+
+    // 3x Hero Mega Title Click -> 1986 VHS Mode
+    const heroTitle = document.querySelector('.hero-mega-title');
+    if (heroTitle) {
+      heroTitle.addEventListener('click', () => {
+        titleClicks += 1;
+        clearTimeout(titleResetTimer);
+        titleResetTimer = setTimeout(() => { titleClicks = 0; }, 1100);
+        if (titleClicks >= 3) {
+          titleClicks = 0;
+          toggleVhsMode();
+        }
+      });
+    }
+
+    // Interactive Glock 17 Click Muzzle Spark + Ejected Shell on Empty Space
+    if (!isMobileViewport && !prefersReducedMotion) {
+      document.addEventListener('click', (e) => {
+        const interactive = e.target.closest('a, button, input, textarea, select, label, [role="tab"], .vice-panel, .floating-nav, .mobile-drawer, .overdrive-hud, .vhs-hud');
+        if (interactive) return;
+
+        const flash = document.createElement('span');
+        flash.className = 'g17-click-flash';
+        flash.style.left = `${e.clientX}px`;
+        flash.style.top = `${e.clientY}px`;
+
+        const ring = document.createElement('span');
+        ring.className = 'g17-click-ring';
+        ring.style.left = `${e.clientX}px`;
+        ring.style.top = `${e.clientY}px`;
+
+        const shell = document.createElement('span');
+        shell.className = 'g17-shell-casing';
+        shell.style.left = `${e.clientX + 6}px`;
+        shell.style.top = `${e.clientY + 4}px`;
+
+        document.body.appendChild(flash);
+        document.body.appendChild(ring);
+        document.body.appendChild(shell);
+
+        if (window.__vicePlayDistantShot) {
+          window.__vicePlayDistantShot();
+        }
+
+        bgShots += 1;
+        if (bgShots === 7) {
+          bgShots = 0;
+          showCheatToast('G17 // MAG EMPTY', 'TACTICAL RELOAD COMPLETE · 17+1 ROUNDS');
+        }
+
+        setTimeout(() => {
+          flash.remove();
+          ring.remove();
+          shell.remove();
+        }, 550);
+      });
+    }
+
+    // Developer Console Secret Hint
+    if (typeof console !== 'undefined' && console.log) {
+      console.log(
+        '%c FSB // VICE PORTFOLIO ENGINE %c Try typing: vice | hesoyam | vhs | respect — or ↑↑↓↓ — or fire the G17 on empty space!',
+        'background: linear-gradient(90deg, #ff497d, #ff985c); color: #08080c; font-weight: bold; padding: 4px 8px; border-radius: 4px;',
+        'color: #38e8ff; font-family: monospace; padding: 4px;'
+      );
     }
   })();
 });
