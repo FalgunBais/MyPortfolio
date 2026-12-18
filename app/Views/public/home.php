@@ -243,10 +243,17 @@ if ($credEnabled) {
   </div>
 
 <?php
+$chapterNum = 0;
 foreach ($sections as $sec):
     $key = (string) $sec['section_key'];
     if ((int) $sec['is_enabled'] !== 1) {
         continue;
+    }
+
+    $chapterLabel = '';
+    if (in_array($key, ['about', 'skills', 'projects', 'experience', 'contact'], true)) {
+        $chapterNum++;
+        $chapterLabel = 'CHAPTER ' . str_pad((string) $chapterNum, 2, '0', STR_PAD_LEFT);
     }
 
     switch ($key):
@@ -403,7 +410,7 @@ foreach ($sections as $sec):
 <section id="about" class="section-block section-profile">
   <div class="container">
     <div class="section-header gs-reveal">
-      <span class="section-kicker">01 // <?= Helpers::e($sec['nav_label'] ?: 'Profile') ?></span>
+      <span class="section-kicker"><?= Helpers::e($chapterLabel) ?> // <?= Helpers::e($sec['nav_label'] ?: 'Profile') ?></span>
       <h2 class="section-display-title"><?= Helpers::e($sec['title']) ?></h2>
       <?php if (!empty($sec['subtitle'])): ?>
         <p class="section-subtitle"><?= Helpers::e($sec['subtitle']) ?></p>
@@ -539,7 +546,7 @@ foreach ($sections as $sec):
   <div class="container">
     <div class="section-header-row gs-reveal">
       <div>
-        <span class="section-kicker">02 // <?= Helpers::e($sec['nav_label'] ?: 'Skills') ?></span>
+        <span class="section-kicker"><?= Helpers::e($chapterLabel) ?> // <?= Helpers::e($sec['nav_label'] ?: 'Skills') ?></span>
         <h2 class="section-display-title"><?= Helpers::e($sec['title']) ?></h2>
         <?php if (!empty($sec['subtitle'])): ?>
           <p class="section-subtitle"><?= Helpers::e($sec['subtitle']) ?></p>
@@ -611,7 +618,7 @@ foreach ($sections as $sec):
   <div class="container">
     <div class="section-header-row gs-reveal">
       <div>
-        <span class="section-kicker">03 // <?= Helpers::e($sec['nav_label'] ?: 'Projects') ?></span>
+        <span class="section-kicker"><?= Helpers::e($chapterLabel) ?> // <?= Helpers::e($sec['nav_label'] ?: 'Projects') ?></span>
         <h2 class="section-display-title"><?= Helpers::e($sec['title']) ?></h2>
         <?php if (!empty($sec['subtitle'])): ?>
           <p class="section-subtitle"><?= Helpers::e($sec['subtitle']) ?></p>
@@ -654,7 +661,7 @@ foreach ($sections as $sec):
   <div class="container">
     <div class="section-header-row gs-reveal">
       <div>
-        <span class="section-kicker">04 // <?= Helpers::e($sec['nav_label'] ?: 'Experience') ?></span>
+        <span class="section-kicker"><?= Helpers::e($chapterLabel) ?> // <?= Helpers::e($sec['nav_label'] ?: 'Experience') ?></span>
         <h2 class="section-display-title"><?= Helpers::e($sec['title']) ?></h2>
         <?php if (!empty($sec['subtitle'])): ?>
           <p class="section-subtitle"><?= Helpers::e($sec['subtitle']) ?></p>
@@ -757,7 +764,7 @@ foreach ($sections as $sec):
 
   <div class="container contact-foreground">
     <div class="section-header gs-reveal">
-      <span class="section-kicker">05 // <?= Helpers::e($sec['nav_label'] ?: 'Contact') ?></span>
+      <span class="section-kicker"><?= Helpers::e($chapterLabel) ?> // <?= Helpers::e($sec['nav_label'] ?: 'Contact') ?></span>
       <h2 class="section-display-title"><?= Helpers::e($sec['title']) ?></h2>
       <?php if (!empty($sec['subtitle'])): ?>
         <p class="section-subtitle"><?= Helpers::e($sec['subtitle']) ?></p>
