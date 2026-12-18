@@ -94,29 +94,95 @@ if ($credEnabled) {
         <stop offset="100%" stop-color="#38e8ff"/>
       </linearGradient>
     </defs>
+    <path id="track-road-curb" class="track-road-curb" d=""/>
+    <path id="track-road-edges" class="track-road-edges" d=""/>
     <path id="track-road-base" class="track-road-base" d=""/>
     <path id="track-road-dashes" class="track-road-dashes" d=""/>
     <path id="track-road-glow" class="track-road-glow" d="" stroke="url(#trackNeonGrad)"/>
+    <g id="track-skids"></g>
     <g id="track-waypoints"></g>
   </svg>
 
-  <button type="button" id="drift-card-3d" class="drift-card-3d" aria-label="Jump to next portfolio section" title="Click to advance to next section">
-    <div class="drift-card-inner">
-      <div class="drift-card-trail" aria-hidden="true"></div>
-      <div class="drift-card-top">
-        <span class="drift-sector-code" id="drift-sector-code">00 // HOME</span>
-        <span class="drift-pct" id="drift-pct">0%</span>
-      </div>
-      <div class="drift-card-bottom">
-        <svg class="drift-coupe-svg" viewBox="0 0 46 18" fill="none" aria-hidden="true">
-          <path d="M2 13 L4 8 L13 7 L19 3 L31 3 L37 7.5 L44 9 L44 13 Z" fill="#08080c" stroke="#38e8ff" stroke-width="1.3"/>
-          <rect x="2" y="9" width="3" height="2" fill="#ff497d"/>
-          <rect x="41" y="9.5" width="3" height="2" fill="#fff1e6"/>
-          <circle cx="12" cy="14" r="2.6" fill="#08080c" stroke="#ff985c" stroke-width="1.2"/>
-          <circle cx="35" cy="14" r="2.6" fill="#08080c" stroke="#ff985c" stroke-width="1.2"/>
-        </svg>
-        <span class="drift-sector-name" id="drift-sector-name">HORIZON</span>
-      </div>
+  <button type="button" id="drift-car-3d" class="drift-car-3d" aria-label="Drive to next portfolio section" title="Click to drive to next section">
+    <div class="drift-car-inner">
+      <div class="car-underglow" aria-hidden="true"></div>
+      <svg class="realistic-car-svg" viewBox="0 0 120 60" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="carBodyPaint" x1="16" y1="12" x2="96" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#b81d4f"/>
+            <stop offset="45%" stop-color="#ff497d"/>
+            <stop offset="78%" stop-color="#ff7a66"/>
+            <stop offset="100%" stop-color="#d43568"/>
+          </linearGradient>
+          <linearGradient id="carGloss" x1="28" y1="16" x2="86" y2="44" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff1e6" stop-opacity="0.45"/>
+            <stop offset="50%" stop-color="#fff1e6" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#38e8ff" stop-opacity="0.22"/>
+          </linearGradient>
+          <linearGradient id="headlightBeam" x1="94" y1="30" x2="120" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff8ef" stop-opacity="0.72"/>
+            <stop offset="55%" stop-color="#38e8ff" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#38e8ff" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="brakeFlare" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff2e63" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#ff2e63" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Headlight Beams -->
+        <path d="M93 17 L120 7 L120 26 L93 23 Z" fill="url(#headlightBeam)"/>
+        <path d="M93 37 L120 34 L120 53 L93 43 Z" fill="url(#headlightBeam)"/>
+
+        <!-- Ground Drop Shadow -->
+        <ellipse cx="56" cy="32" rx="40" ry="16" fill="#040308" opacity="0.72"/>
+
+        <!-- Rear Wheels -->
+        <rect x="27" y="10" width="14" height="5" rx="1.8" fill="#0a0a0e" stroke="#2c2c38" stroke-width="0.8"/>
+        <rect x="27" y="45" width="14" height="5" rx="1.8" fill="#0a0a0e" stroke="#2c2c38" stroke-width="0.8"/>
+
+        <!-- Articulated Front Wheels (Steer on Drift) -->
+        <g id="car-wheel-fl" transform="translate(76 12.5)">
+          <rect x="-7" y="-2.5" width="14" height="5" rx="1.8" fill="#0a0a0e" stroke="#3a3a48" stroke-width="0.8"/>
+        </g>
+        <g id="car-wheel-fr" transform="translate(76 47.5)">
+          <rect x="-7" y="-2.5" width="14" height="5" rx="1.8" fill="#0a0a0e" stroke="#3a3a48" stroke-width="0.8"/>
+        </g>
+
+        <!-- Brake Light Glow (Flares During Drift) -->
+        <ellipse id="car-brake-glow" cx="15" cy="30" rx="11" ry="17" fill="url(#brakeFlare)" opacity="0.35"/>
+
+        <!-- Main Sculpted Widebody Chassis -->
+        <path d="M18 15 C22 12.5, 34 12, 46 12.5 L68 12.5 C78 12.5, 88 14, 94 18.5 C96.5 22, 97 38, 94 41.5 C88 46, 78 47.5, 68 47.5 L46 47.5 C34 48, 22 47.5, 18 45 C16.5 39, 16.5 21, 18 15 Z" fill="url(#carBodyPaint)" stroke="#240818" stroke-width="1"/>
+        <!-- Metallic Specular Highlight -->
+        <path d="M22 17 C32 14.5, 68 14.5, 88 19 C91 22, 91 38, 88 41 C68 45.5, 32 45.5, 22 43 Z" fill="url(#carGloss)"/>
+
+        <!-- Side Mirrors -->
+        <path d="M63 12 L66 8.5 L69 9.5 L67 12.5 Z" fill="#180a1c"/>
+        <path d="M63 48 L66 51.5 L69 50.5 L67 47.5 Z" fill="#180a1c"/>
+
+        <!-- Hood Vents & Body Creases -->
+        <path d="M68 20 L85 22 M68 40 L85 38" stroke="#420a24" stroke-opacity="0.65" stroke-width="1" stroke-linecap="round"/>
+        <rect x="75" y="25" width="7" height="2" rx="1" fill="#1a0814" opacity="0.7"/>
+        <rect x="75" y="33" width="7" height="2" rx="1" fill="#1a0814" opacity="0.7"/>
+
+        <!-- Tinted Glass Cabin (Windshield, Roof, Rear Louvers) -->
+        <path d="M30 20 C38 17.5, 58 17.5, 68 20.5 C71 24, 71 36, 68 39.5 C58 42.5, 38 42.5, 30 40 C28 35, 28 25, 30 20 Z" fill="#0d0b16" stroke="#38e8ff" stroke-opacity="0.32" stroke-width="0.8"/>
+        <!-- Roof Panel -->
+        <rect x="39" y="21" width="18" height="18" rx="4" fill="#1b1028" stroke="#fff1e6" stroke-opacity="0.16" stroke-width="0.7"/>
+        <!-- Rear Engine Louvers -->
+        <line x1="22" y1="22" x2="22" y2="38" stroke="#180814" stroke-width="1.4"/>
+        <line x1="25" y1="21.5" x2="25" y2="38.5" stroke="#180814" stroke-width="1.4"/>
+
+        <!-- Rear Carbon Spoiler Wing -->
+        <rect x="14.5" y="13.5" width="4" height="33" rx="1.6" fill="#0c0914" stroke="#ff497d" stroke-opacity="0.55" stroke-width="0.7"/>
+
+        <!-- Headlights & Neon Taillight Strip -->
+        <rect x="92.5" y="17" width="3" height="5.5" rx="1.2" fill="#fff8ef"/>
+        <rect x="92.5" y="37.5" width="3" height="5.5" rx="1.2" fill="#fff8ef"/>
+        <rect x="16.8" y="16.5" width="2.2" height="7" rx="1" fill="#ff2e63"/>
+        <rect x="16.8" y="36.5" width="2.2" height="7" rx="1" fill="#ff2e63"/>
+      </svg>
     </div>
   </button>
 
