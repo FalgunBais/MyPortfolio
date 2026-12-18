@@ -5,6 +5,6 @@
     RewriteRule ^(app|database|vendor)/ - [F,L]
     RewriteRule ^\.env - [F,L]
 
-    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{REQUEST_URI} !public/
     RewriteRule ^(.*)$ public/$1 [L,QSA]
 </IfModule>

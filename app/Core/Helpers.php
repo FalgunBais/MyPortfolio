@@ -24,7 +24,7 @@ final class Helpers
             return self::$cachedBasePath;
         }
 
-        // Detect subdirectory automatically when served via MAMP/XAMPP (e.g. /MyPortfolio/public/index.php -> /MyPortfolio)
+        // Detect subdirectory automatically (supports /, /MyPortfolio, and /MyPortfolio/public)
         $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
         $dir = str_replace('\\', '/', dirname($scriptName));
 
@@ -32,13 +32,17 @@ final class Helpers
             $dir = '';
         }
 
-        if (str_ends_with($dir, '/public')) {
-            $dir = substr($dir, 0, -7);
+        if ($dir !== '' && str_ends_with($dir, '/public')) {
+            $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+            $servedDirectlyFromPublic = ($requestPath === $dir || str_starts_with($requestPath, $dir . '/'));
+            if (!$servedDirectlyFromPublic) {
+                $dir = substr($dir, 0, -7);
+            }
         }
 
         if ($dir === '' && Env::get('APP_URL')) {
             $parsed = parse_url((string) Env::get('APP_URL'), PHP_URL_PATH);
-            if (is_string($parsed) && $parsed !== '/') {
+            if (is_string($parsed) && $parsed !== '/' && str_starts_with($_SERVER['REQUEST_URI'] ?? '/', rtrim($parsed, '/'))) {
                 $dir = rtrim($parsed, '/');
             }
         }
