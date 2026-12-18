@@ -881,7 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const alpha = Math.max(0, sp.life / sp.maxLife);
           ctx.fillStyle = sp.color;
           ctx.globalAlpha = alpha;
-          ctx.fillRect(sp.x, sp.y, 2, 2);
+          ctx.fillRect(sp.x, sp.y, 2.4, 2.4);
           ctx.globalAlpha = 1;
 
           if (sp.life <= 0) sparks.splice(i, 1);
@@ -889,6 +889,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (animationsEnabled && !document.hidden) {
           rafId = requestAnimationFrame(renderScene);
+        }
+      };
+
+      window.__viceTriggerSkylineFireworks = () => {
+        const palette = ['#ff497d', '#38e8ff', '#ff985c', '#a78bfa', '#fff1e6'];
+        for (let b = 0; b < 4; b++) {
+          setTimeout(() => {
+            const cx = rand(width * 0.16, width * 0.84);
+            const cy = rand(height * 0.18, height * 0.45);
+            const col = palette[b % palette.length];
+            for (let p = 0; p < 28; p++) {
+              const ang = (p / 28) * Math.PI * 2;
+              const spd = rand(80, 220);
+              sparks.push({
+                x: cx,
+                y: cy,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                life: rand(0.55, 1.05),
+                maxLife: 1.05,
+                color: p % 3 === 0 ? '#fff1e6' : col,
+              });
+            }
+          }, b * 240);
         }
       };
 
@@ -1585,4 +1609,77 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // 17. Easter Egg: "VICE" Cheat Code or 5x Brand Click -> Six-Star Overdrive Mode
+  (() => {
+    let keyBuffer = '';
+    let brandClicks = 0;
+    let brandResetTimer = 0;
+    let overdriveActive = false;
+    let hudEl = null;
+
+    const disableOverdrive = () => {
+      overdriveActive = false;
+      document.body.classList.remove('is-overdrive-mode');
+      if (hudEl) {
+        hudEl.remove();
+        hudEl = null;
+      }
+    };
+
+    const enableOverdrive = () => {
+      if (overdriveActive) {
+        disableOverdrive();
+        return;
+      }
+      overdriveActive = true;
+      document.body.classList.add('is-overdrive-mode');
+
+      hudEl = document.createElement('div');
+      hudEl.id = 'vice-overdrive-hud';
+      hudEl.className = 'overdrive-hud';
+      hudEl.setAttribute('role', 'status');
+      hudEl.innerHTML = `
+        <div class="overdrive-hud-top">
+          <span class="overdrive-label">CHEAT ACTIVATED // 6-STAR OVERDRIVE</span>
+          <button type="button" class="overdrive-clear-btn" aria-label="Clear wanted level">CLEAR</button>
+        </div>
+        <div class="overdrive-stars" aria-label="6 wanted stars">
+          <span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span>
+        </div>
+      `;
+      document.body.appendChild(hudEl);
+      hudEl.querySelector('.overdrive-clear-btn')?.addEventListener('click', disableOverdrive);
+
+      if (window.__viceTriggerSkylineFireworks) {
+        window.__viceTriggerSkylineFireworks();
+      }
+    };
+
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key && e.key.length === 1) {
+        keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-8);
+        if (keyBuffer.endsWith('vice')) {
+          keyBuffer = '';
+          enableOverdrive();
+        }
+      }
+    });
+
+    const navBrand = document.querySelector('.floating-nav .brand');
+    if (navBrand) {
+      navBrand.addEventListener('click', (e) => {
+        brandClicks += 1;
+        clearTimeout(brandResetTimer);
+        brandResetTimer = setTimeout(() => { brandClicks = 0; }, 1400);
+        if (brandClicks >= 5) {
+          e.preventDefault();
+          brandClicks = 0;
+          enableOverdrive();
+        }
+      });
+    }
+  })();
 });

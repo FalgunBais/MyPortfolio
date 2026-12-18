@@ -2062,3 +2062,91 @@ button, input, textarea, select { font: inherit; color: inherit; }
   }
   .preloader, .film-grain { display: none !important; }
 }
+
+/* ==========================================================================
+   EASTER EGG — SIX-STAR OVERDRIVE HUD & TURBO CAR EFFECTS
+   ========================================================================== */
+.overdrive-hud {
+  position: fixed;
+  top: 86px;
+  right: 22px;
+  z-index: 980;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(8, 8, 12, 0.88);
+  border: 1px solid var(--accent-cyan);
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.85), 0 0 28px -8px rgba(56, 232, 255, 0.6);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  animation: overdriveSlideIn 320ms var(--ease-out);
+}
+
+@keyframes overdriveSlideIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.overdrive-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.overdrive-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+}
+
+.overdrive-clear-btn {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 73, 125, 0.5);
+  background: rgba(255, 73, 125, 0.14);
+  color: var(--accent-pink);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  cursor: pointer;
+}
+
+.overdrive-stars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.overdrive-stars span {
+  animation: starWantedPulse 0.7s ease-in-out infinite alternate;
+}
+
+.overdrive-stars span:nth-child(odd) {
+  color: var(--accent-pink);
+  text-shadow: 0 0 10px var(--accent-pink);
+}
+
+.overdrive-stars span:nth-child(even) {
+  color: var(--accent-cyan);
+  text-shadow: 0 0 10px var(--accent-cyan);
+  animation-delay: 0.35s;
+}
+
+@keyframes starWantedPulse {
+  from { opacity: 0.55; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1.14); }
+}
+
+body.is-overdrive-mode .car-underglow {
+  background: radial-gradient(circle, rgba(56, 232, 255, 0.85), rgba(255, 73, 125, 0.7), transparent 75%);
+  filter: blur(11px);
+  transform: translateZ(-8px) scale(1.25);
+}
+
+body.is-overdrive-mode .hero-mega-title {
+  filter: drop-shadow(0 8px 26px rgba(8, 8, 12, 0.95)) drop-shadow(0 0 36px rgba(56, 232, 255, 0.55));
+}
