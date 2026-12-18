@@ -2022,12 +2022,6 @@ button, input, textarea, select { font: inherit; color: inherit; }
    RESPONSIVE & REDUCED MOTION
    ========================================================================== */
 @media (max-width: 980px) {
-  .segment-track-svg,
-  .drift-car-3d,
-  .chase-cop-car-3d {
-    display: none;
-  }
-
   .dossier-grid,
   .contact-grid,
   .detail-content-grid,
@@ -2054,6 +2048,14 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .skill-tree-grid,
   .dossier-subgrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .segment-track-svg,
+  .drift-car-3d,
+  .chase-cop-car-3d {
+    display: none;
   }
 }
 

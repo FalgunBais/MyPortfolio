@@ -1229,7 +1229,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const buildTrackGeometry = () => {
-      if (window.innerWidth <= 980) {
+      if (window.innerWidth <= 760) {
         totalPathLen = 0;
         driftCar.classList.remove('is-visible');
         return;
@@ -1243,15 +1243,15 @@ document.addEventListener('DOMContentLoaded', () => {
       trackSvg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
       trackSvg.style.height = `${stageH}px`;
 
-      const xLeft = Math.max(44, Math.min(86, (stageW - 1200) * 0.34));
+      const xLeft = Math.max(28, Math.min(84, (stageW - 1200) * 0.34));
       const xRight = stageW - xLeft;
       const r = 54;
 
       const firstSec = stageSections[0];
-      const startY = Math.max(120, firstSec.offsetTop + firstSec.offsetHeight - 74);
+      const startY = Math.max(96, firstSec.offsetTop + firstSec.offsetHeight - 240);
       let side = 'left';
       let d = `M ${xLeft} ${startY}`;
-      const wpCoords = [{ x: xLeft, y: startY }];
+      const wpCoords = [];
 
       for (let i = 1; i < stageSections.length; i++) {
         const sec = stageSections[i];
@@ -1347,11 +1347,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    const animateDriftCar = () => {
-      if (totalPathLen > 0 && window.innerWidth > 980) {
+    const animateDriftCar = (nowTs) => {
+      const nowSec = (nowTs || performance.now()) / 1000;
+      if (totalPathLen > 0 && window.innerWidth > 760) {
         const stageRect = trackStage.getBoundingClientRect();
         const viewportProbeY = Math.max(0, window.innerHeight * 0.48 - stageRect.top);
-        targetS = findLengthForY(viewportProbeY);
+        const minCarS = Math.min(145, totalPathLen * 0.08);
+        targetS = Math.max(minCarS, findLengthForY(viewportProbeY));
 
         const diff = targetS - currentS;
         currentS += prefersReducedMotion ? diff : diff * 0.14;
@@ -1411,9 +1413,9 @@ document.addEventListener('DOMContentLoaded', () => {
           copCar.classList.toggle('is-chasing', isChasing);
 
           if (isChasing) {
-            const desiredCopS = currentS - 115;
+            const desiredCopS = Math.max(16, currentS - 96);
             const copDiff = desiredCopS - copS;
-            copS += prefersReducedMotion ? copDiff : copDiff * 0.085;
+            copS += prefersReducedMotion ? copDiff : copDiff * 0.095;
 
             const clampedCopS = Math.max(0, Math.min(totalPathLen, copS));
             const copPt = roadGlow.getPointAtLength(clampedCopS);
@@ -1427,13 +1429,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const copRawHeading = (Math.atan2(copDy, copDx) * 180) / Math.PI;
             copSmoothHeading = unwrapAngle(copSmoothHeading, copRawHeading);
 
-            let cPosX = copPt.x;
-            let cPosY = copPt.y;
-            if (copS < 0) {
-              const rad = (copSmoothHeading * Math.PI) / 180;
-              cPosX += Math.cos(rad) * copS;
-              cPosY += Math.sin(rad) * copS;
-            }
+            // Subtle pursuit weaving along the asphalt behind the main car
+            const rad = (copSmoothHeading * Math.PI) / 180;
+            const weave = prefersReducedMotion ? 0 : Math.sin(nowSec * 3.1) * 4.5;
+            const cPosX = copPt.x + (-Math.sin(rad) * weave);
+            const cPosY = copPt.y + (Math.cos(rad) * weave);
 
             const ch1 = Math.atan2(copPt.y - copFarBehind.y, copPt.x - copFarBehind.x);
             const ch2 = Math.atan2(copFarAhead.y - copPt.y, copFarAhead.x - copPt.x);
@@ -1441,7 +1441,7 @@ document.addEventListener('DOMContentLoaded', () => {
             while (copCurve > Math.PI) copCurve -= Math.PI * 2;
             while (copCurve < -Math.PI) copCurve += Math.PI * 2;
 
-            const copSlip = Math.max(-28, Math.min(28, copCurve * 38));
+            const copSlip = Math.max(-28, Math.min(28, copCurve * 38 + weave * 1.1));
             const copSteer = Math.max(-26, Math.min(26, -copSlip * 0.9));
             const copRoll = Math.max(-16, Math.min(16, copCurve * 20));
             const copPitch = -Math.max(-1, Math.min(1, copDiff / 45)) * 10;
@@ -1459,7 +1459,7 @@ document.addEventListener('DOMContentLoaded', () => {
               dropTireSkid(copPt, ((copSmoothHeading + copSlip) * Math.PI) / 180, 10);
             }
           } else {
-            copS = currentS - 220;
+            copS = Math.max(0, currentS - 240);
           }
         }
 
@@ -1718,6 +1718,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (window.__viceTriggerSkylineFireworks) {
         window.__viceTriggerSkylineFireworks();
+      }
+      if (prefersReducedMotion) {
+        window.dispatchEvent(new Event('scroll'));
       }
     };
 
