@@ -408,29 +408,31 @@ button, input, textarea, select { font: inherit; color: inherit; }
   background: linear-gradient(135deg, var(--accent-pink), var(--accent-orange));
   color: #08080c;
   font-weight: 700;
-  box-shadow: 0 12px 28px -10px rgba(255, 73, 125, 0.65);
+  box-shadow: 0 12px 30px -6px rgba(255, 73, 125, 0.78), 0 0 0 1px rgba(255, 241, 230, 0.22);
 }
 
 [data-glow="1"] .btn-vice-primary:hover {
-  box-shadow: 0 16px 36px -8px rgba(255, 73, 125, 0.85);
+  box-shadow: 0 16px 38px -4px rgba(255, 73, 125, 0.92), 0 0 22px rgba(255, 152, 92, 0.55);
 }
 
 .btn-vice-secondary {
-  background: rgba(16, 11, 32, 0.72);
-  border-color: rgba(56, 232, 255, 0.45);
+  background: rgba(8, 8, 12, 0.82);
+  border-color: rgba(56, 232, 255, 0.68);
   color: var(--accent-cyan);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px -10px rgba(56, 232, 255, 0.35);
 }
 
 .btn-vice-secondary:hover {
-  background: rgba(56, 232, 255, 0.12);
-  box-shadow: 0 0 24px -8px rgba(56, 232, 255, 0.6);
+  background: rgba(56, 232, 255, 0.16);
+  box-shadow: 0 0 26px -6px rgba(56, 232, 255, 0.7);
 }
 
 .btn-vice-ghost {
-  background: rgba(8, 8, 12, 0.55);
-  border-color: rgba(255, 241, 230, 0.18);
+  background: rgba(8, 8, 12, 0.78);
+  border-color: rgba(255, 241, 230, 0.3);
   color: var(--text-primary);
+  backdrop-filter: blur(12px);
 }
 
 .btn-vice-ghost:hover {
@@ -650,13 +652,14 @@ button, input, textarea, select { font: inherit; color: inherit; }
   gap: 9px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(8, 8, 12, 0.72);
-  border: 1px solid rgba(56, 232, 255, 0.35);
+  background: rgba(8, 8, 12, 0.84);
+  border: 1px solid rgba(56, 232, 255, 0.55);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   letter-spacing: 0.06em;
   color: var(--accent-cyan);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 20px -8px rgba(56, 232, 255, 0.5);
 }
 
 .status-dot {
@@ -671,8 +674,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
   font-family: var(--font-mono);
   font-size: 0.76rem;
   letter-spacing: 0.08em;
-  color: var(--text-muted);
+  color: rgba(255, 241, 230, 0.85);
   text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(8, 8, 12, 0.9);
 }
 
 .hero-mega-title {
@@ -682,11 +686,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
   line-height: 0.92;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, var(--text-primary) 28%, var(--accent-orange) 72%, var(--accent-pink) 100%);
+  background: linear-gradient(180deg, #ffffff 12%, var(--text-primary) 42%, var(--accent-orange) 76%, var(--accent-pink) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 12px 32px rgba(8, 8, 12, 0.75));
+  filter: drop-shadow(0 8px 26px rgba(8, 8, 12, 0.95)) drop-shadow(0 0 28px rgba(255, 73, 125, 0.35));
 }
 
 .hero-subtitle-bar {
@@ -696,11 +700,12 @@ button, input, textarea, select { font: inherit; color: inherit; }
   align-items: center;
   gap: 10px;
   font-size: clamp(1rem, 2vw, 1.25rem);
-  font-weight: 500;
+  font-weight: 600;
+  text-shadow: 0 2px 16px rgba(8, 8, 12, 0.95);
 }
 
 .hero-profession {
-  color: var(--text-primary);
+  color: #fff8f3;
 }
 
 .role-divider {
@@ -712,6 +717,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   font-family: var(--font-mono);
   font-size: 0.94em;
   color: var(--accent-cyan);
+  text-shadow: 0 0 18px rgba(56, 232, 255, 0.45), 0 2px 12px rgba(8, 8, 12, 0.95);
   transition: opacity 220ms ease, transform 220ms ease;
 }
 
@@ -723,8 +729,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .hero-intro {
   margin: 14px 0 0;
   max-width: 62ch;
-  color: var(--text-muted);
-  font-size: 1.02rem;
+  color: rgba(255, 241, 230, 0.9);
+  font-size: 1.04rem;
+  text-shadow: 0 2px 14px rgba(8, 8, 12, 0.96);
 }
 
 .hero-cta-group {
@@ -748,10 +755,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
   gap: 7px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(16, 11, 32, 0.68);
-  border: 1px solid var(--border);
+  background: rgba(8, 8, 12, 0.8);
+  border: 1px solid rgba(255, 241, 230, 0.24);
   font-size: 0.84rem;
-  color: var(--text-muted);
+  color: rgba(255, 241, 230, 0.88);
+  backdrop-filter: blur(10px);
   transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 

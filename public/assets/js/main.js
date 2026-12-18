@@ -846,12 +846,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const heroForeground = document.querySelector('.hero-foreground');
         if (heroForeground) {
           gsap.to(heroForeground, {
-            y: -48,
-            opacity: 0.2,
+            y: -28,
             ease: 'none',
             scrollTrigger: {
               trigger: '#hero',
-              start: 'top top',
+              start: '20% top',
               end: 'bottom top',
               scrub: true,
             },
