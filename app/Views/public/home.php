@@ -406,6 +406,61 @@ foreach ($sections as $sec):
         <rect x="0" y="390" width="1600" height="1" fill="#38e8ff" opacity="0.3"/>
       </svg>
 
+      <!-- Old Western Frontier Town, Timber Houses & Desert Mesa Backdrop (Arthur Mode) -->
+      <svg class="frontier-skyline parallax-layer" data-parallax-speed="0.26" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="mesaRidge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3b190f"/>
+            <stop offset="100%" stop-color="#140906"/>
+          </linearGradient>
+          <linearGradient id="timberTown" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1f100a"/>
+            <stop offset="100%" stop-color="#0b0503"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Distant Red-Rock Mesas & Buttes -->
+        <path d="M0 420 V290 L70 250 H190 L240 295 L320 275 L410 195 H525 L575 265 L690 275 L770 230 H880 L940 280 L1075 185 H1210 L1275 260 L1390 245 L1460 205 H1555 L1600 265 V420 Z" fill="url(#mesaRidge)" opacity="0.82"/>
+
+        <!-- Frontier Timber Houses, Pitched Barns, Saloon False-Fronts, Windmill & Chapel Steeple -->
+        <path d="M0 420 V332 H44 V268 L94 232 L144 268 V332 H166 V242 H242 V224 H284 V242 V332 H305 V278 L345 245 L385 278 V332 H418 V292 H496 V228 L536 188 L576 228 V292 H602 V252 H686 V332 H712 V264 L758 228 L804 264 V332 H838 V236 H898 V212 H948 V236 V332 H976 V278 L1026 244 L1076 278 V332 H1108 V248 H1184 V332 H1212 V222 H1228 V142 L1236 105 L1244 142 V222 L1266 258 H1322 V238 L1368 202 L1414 238 V332 H1448 V276 L1496 244 L1544 276 V332 H1600 V420 Z" fill="url(#timberTown)"/>
+
+        <!-- Wooden Porch Roof Overhangs & Corral Posts -->
+        <path d="M36 300 H152 M158 292 H292 M490 296 H584 M602 296 H692 M832 294 H956 M1102 296 H1192 M1314 298 H1422" stroke="#150b07" stroke-width="4" stroke-linecap="square"/>
+        <path d="M1200 176 L1236 146 L1272 176 M1236 105 V88 M1228 96 H1244" stroke="#1b0d08" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Windmill / Water Tower Silhouette (Right Ranch) -->
+        <g stroke="#1b0d08" stroke-width="2.4" fill="none">
+          <path d="M1284 332 L1296 196 H1308 L1320 332"/>
+          <line x1="1289" y1="265" x2="1315" y2="265"/>
+          <line x1="1293" y1="228" x2="1311" y2="228"/>
+          <circle cx="1302" cy="184" r="19" stroke-width="1.6"/>
+          <line x1="1283" y1="184" x2="1321" y2="184"/>
+          <line x1="1302" y1="165" x2="1302" y2="203"/>
+          <line x1="1289" y1="171" x2="1315" y2="197"/>
+          <line x1="1315" y1="171" x2="1289" y2="197"/>
+        </g>
+
+        <!-- Warm Oil-Lantern House Windows & Saloon Porch Lights -->
+        <g fill="#f59e0b" opacity="0.72">
+          <rect x="66" y="276" width="10" height="14" rx="1"/><rect x="112" y="276" width="10" height="14" rx="1"/>
+          <rect x="186" y="258" width="11" height="15" rx="1"/><rect x="218" y="258" width="11" height="15" rx="1"/><rect x="252" y="258" width="11" height="15" rx="1"/>
+          <rect x="336" y="284" width="10" height="13" rx="1"/>
+          <rect x="528" y="242" width="14" height="18" rx="1"/>
+          <rect x="626" y="268" width="10" height="14" rx="1"/><rect x="654" y="268" width="10" height="14" rx="1"/>
+          <rect x="748" y="272" width="11" height="14" rx="1"/>
+          <rect x="858" y="252" width="11" height="15" rx="1"/><rect x="892" y="252" width="11" height="15" rx="1"/><rect x="922" y="252" width="11" height="15" rx="1"/>
+          <rect x="1018" y="284" width="11" height="13" rx="1"/>
+          <rect x="1126" y="264" width="10" height="14" rx="1"/><rect x="1156" y="264" width="10" height="14" rx="1"/>
+          <rect x="1358" y="252" width="11" height="15" rx="1"/>
+          <rect x="1488" y="282" width="10" height="13" rx="1"/>
+        </g>
+
+        <!-- Sandy Trail Horizon Dust Glow -->
+        <rect x="0" y="366" width="1600" height="4" fill="#9c6e3c" opacity="0.5"/>
+        <rect x="0" y="378" width="1600" height="1.5" fill="#d9a05b" opacity="0.38"/>
+      </svg>
+
       <!-- Live Open-World Animated Scene (Characters, Cruisers, Chopper & Gunfire Flashes) -->
       <canvas id="vice-live-canvas" class="vice-live-canvas" aria-hidden="true"></canvas>
 
@@ -427,6 +482,27 @@ foreach ($sections as $sec):
         <path d="M256 198 C252 112 288 52 336 26 C294 68 272 128 260 198 Z" fill="#08080c"/>
         <path d="M254 198 C204 122 136 96 74 114 C136 126 194 148 252 204 Z" fill="#08080c"/>
         <path d="M252 202 C180 170 102 186 44 238 C108 210 178 198 254 208 Z" fill="#08080c"/>
+      </svg>
+
+      <!-- Desert Saguaro Cacti & Ranch Rail Silhouettes (Arthur Mode Foreground) -->
+      <svg class="frontier-cacti frontier-cacti-left parallax-layer" data-parallax-speed="0.38" viewBox="0 0 420 520" fill="none" aria-hidden="true">
+        <path d="M114 520 V172 C114 150 146 150 146 172 V520 Z" fill="#120905"/>
+        <path d="M114 295 H80 C62 295 54 282 54 264 V212 C54 194 82 194 82 212 V264 H114 Z" fill="#120905"/>
+        <path d="M146 258 H186 C204 258 212 245 212 226 V178 C212 160 184 160 184 178 V226 H146 Z" fill="#120905"/>
+        <path d="M252 520 V356 C252 342 272 342 272 356 V520 Z" fill="#150b07"/>
+        <path d="M272 422 H296 C308 422 314 412 314 398 V372 C314 360 296 360 296 372 V398 H272 Z" fill="#150b07"/>
+        <path d="M0 472 H360 M0 494 H340" stroke="#180d08" stroke-width="6"/>
+        <path d="M36 458 V520 M194 456 V520 M318 462 V520" stroke="#180d08" stroke-width="8"/>
+      </svg>
+
+      <svg class="frontier-cacti frontier-cacti-right parallax-layer" data-parallax-speed="0.42" viewBox="0 0 420 520" fill="none" aria-hidden="true">
+        <path d="M274 520 V182 C274 160 306 160 306 182 V520 Z" fill="#120905"/>
+        <path d="M306 300 H340 C358 300 366 286 366 268 V216 C366 198 338 198 338 216 V268 H306 Z" fill="#120905"/>
+        <path d="M274 260 H236 C218 260 210 246 210 228 V186 C210 168 238 168 238 186 V228 H274 Z" fill="#120905"/>
+        <path d="M148 520 V366 C148 352 168 352 168 366 V520 Z" fill="#150b07"/>
+        <path d="M148 428 H124 C112 428 106 418 106 404 V380 C106 368 124 368 124 380 V404 H148 Z" fill="#150b07"/>
+        <path d="M60 472 H420 M80 494 H420" stroke="#180d08" stroke-width="6"/>
+        <path d="M102 462 V520 M226 456 V520 M384 458 V520" stroke="#180d08" stroke-width="8"/>
       </svg>
     <?php endif; ?>
     <div class="hero-scrim"></div>
@@ -857,6 +933,23 @@ foreach ($sections as $sec):
         <rect x="960" y="146" width="60" height="3" fill="#a78bfa" opacity="0.8"/>
         <rect x="1245" y="182" width="58" height="3" fill="#38e8ff" opacity="0.8"/>
         <line x1="0" y1="395" x2="1600" y2="395" stroke="#38e8ff" stroke-opacity="0.25" stroke-width="1.5"/>
+      </svg>
+
+      <!-- Frontier Night Cabins & Campfire Backdrop (Arthur Mode Contact) -->
+      <svg class="contact-frontier-svg" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+        <rect width="1600" height="500" fill="#0c0604"/>
+        <radialGradient id="frontierNightGlow" cx="50%" cy="62%" r="55%">
+          <stop offset="0%" stop-color="#3b160d" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#0c0604" stop-opacity="1"/>
+        </radialGradient>
+        <rect width="1600" height="500" fill="url(#frontierNightGlow)"/>
+        <path d="M0 500 V340 H90 V285 L155 245 L220 285 V340 H310 V270 H420 V340 H470 V260 L540 212 L610 260 V340 H710 V280 H835 V240 H910 V280 V340 H1020 V265 L1095 220 L1170 265 V340 H1265 V275 H1390 V340 H1450 V285 L1520 245 L1590 285 V340 H1600 V500 Z" fill="#160a06"/>
+        <g fill="#f59e0b" opacity="0.65">
+          <rect x="148" y="294" width="12" height="16"/><rect x="532" y="270" width="14" height="18"/>
+          <rect x="866" y="290" width="12" height="16"/><rect x="1088" y="278" width="14" height="17"/>
+          <rect x="1512" y="296" width="12" height="15"/>
+        </g>
+        <line x1="0" y1="395" x2="1600" y2="395" stroke="#d9a05b" stroke-opacity="0.32" stroke-width="2"/>
       </svg>
     <?php endif; ?>
     <div class="contact-scrim"></div>

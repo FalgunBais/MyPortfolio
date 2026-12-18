@@ -593,7 +593,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       };
 
-      const drawPerson = (p, groundY) => {
+      const drawPerson = (p, groundY, isArthur) => {
         const y = groundY + p.laneOffset;
         const s = p.scale;
         const duck = p.duckTimer > 0 ? 0.62 : 1;
@@ -602,12 +602,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         ctx.save();
         ctx.translate(p.x, y);
-        ctx.fillStyle = '#07060c';
-        ctx.strokeStyle = '#07060c';
+        ctx.fillStyle = isArthur ? '#130905' : '#07060c';
+        ctx.strokeStyle = isArthur ? '#130905' : '#07060c';
         ctx.lineCap = 'round';
 
-        // Subtle rim highlight from neon skyline
-        ctx.shadowColor = p.isAgent ? 'rgba(255, 73, 125, 0.45)' : 'rgba(56, 232, 255, 0.2)';
+        // Subtle rim highlight from skyline or lantern light
+        ctx.shadowColor = isArthur
+          ? (p.isAgent ? 'rgba(245, 158, 11, 0.48)' : 'rgba(217, 160, 91, 0.24)')
+          : (p.isAgent ? 'rgba(255, 73, 125, 0.45)' : 'rgba(56, 232, 255, 0.2)');
         ctx.shadowBlur = p.isAgent ? 6 : 3;
 
         const hipY = -12 * s * duck;
@@ -643,10 +645,117 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         ctx.stroke();
 
-        // Head
+        // Head (+ Cowboy Stetson hat brim in Arthur mode)
         ctx.beginPath();
         ctx.arc(0, headY, 3.1 * s, 0, Math.PI * 2);
         ctx.fill();
+        if (isArthur) {
+          ctx.fillRect(-5.8 * s, headY - 2.6 * s, 11.6 * s, 1.5 * s);
+          ctx.fillRect(-3.1 * s, headY - 5.2 * s, 6.2 * s, 2.8 * s);
+        }
+        ctx.restore();
+      };
+
+      const drawFrontierRider = (v, roadY, t) => {
+        const y = roadY + v.laneOffset;
+        const gallop = t * (v.speed * 0.13);
+        const bob = Math.sin(gallop) * 1.8;
+
+        ctx.save();
+        ctx.translate(v.x, y + bob);
+        ctx.scale(v.dir, 1);
+
+        // Trailing sandy dust cloud kicked up behind hooves
+        const dust = ctx.createRadialGradient(-26, -3, 2, -26, -3, 24);
+        dust.addColorStop(0, 'rgba(217, 160, 91, 0.24)');
+        dust.addColorStop(1, 'rgba(156, 110, 60, 0)');
+        ctx.fillStyle = dust;
+        ctx.beginPath();
+        ctx.ellipse(-26, -2, 24, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#140905';
+        ctx.strokeStyle = '#140905';
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(217, 160, 91, 0.3)';
+        ctx.shadowBlur = 4;
+
+        // Animated 4-beat galloping horse legs
+        const f1 = Math.sin(gallop) * 7.5;
+        const f2 = Math.sin(gallop + 0.9) * 7.5;
+        const b1 = Math.sin(gallop + 3.0) * 7.5;
+        const b2 = Math.sin(gallop + 3.9) * 7.5;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-12, -13); ctx.lineTo(-15 - b1, 0);
+        ctx.moveTo(-9, -13); ctx.lineTo(-10 - b2, 0);
+        ctx.moveTo(11, -13); ctx.lineTo(14 + f1, 0);
+        ctx.moveTo(13, -13); ctx.lineTo(17 + f2, 0);
+        ctx.stroke();
+
+        // Flowing horse tail
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-15, -20);
+        ctx.quadraticCurveTo(-24, -17 + Math.sin(gallop * 0.8) * 2.5, -27, -11);
+        ctx.stroke();
+
+        // Horse barrel, arched neck, head & ears
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 16, 6.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(10, -21);
+        ctx.lineTo(20, -33);
+        ctx.lineTo(29, -29);
+        ctx.lineTo(27, -25);
+        ctx.lineTo(19, -26);
+        ctx.lineTo(13, -15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(19, -32); ctx.lineTo(20.5, -36); ctx.lineTo(22.5, -32);
+        ctx.fill();
+
+        // Cowboy Rider & Stetson Hat in the saddle
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-1, -22); ctx.lineTo(1, -34);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(1, -37.5, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-5, -40, 12, 1.6);
+        ctx.fillRect(-2.4, -42.6, 5.6, 2.8);
+
+        // Warm swinging oil lantern on patrol/posse riders
+        if (v.isPatrol) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(9, -25, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      };
+
+      const drawFrontierBirds = (t) => {
+        ctx.save();
+        ctx.strokeStyle = '#140905';
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++) {
+          const bx = ((chopper.x + i * 28) % (width + 120)) - 60;
+          const by = chopper.y - 12 + i * 11 + Math.sin(t * 2.2 + i) * 5;
+          const flap = Math.sin(t * 7 + i * 1.4) * 3.5;
+          ctx.beginPath();
+          ctx.moveTo(bx - 8, by + flap);
+          ctx.quadraticCurveTo(bx - 4, by - 4, bx, by);
+          ctx.quadraticCurveTo(bx + 4, by - 4, bx + 8, by + flap);
+          ctx.stroke();
+        }
         ctx.restore();
       };
 
@@ -762,6 +871,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
         const t = now / 1000;
+        const isArthur = document.body.classList.contains('is-arthur-mode');
 
         ctx.clearRect(0, 0, width, height);
 
@@ -769,21 +879,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const roadY = height * 0.9;
         const boardwalkY = height * 0.915;
 
-        // Water shimmer ripples below skyline
+        // Water shimmer ripples (Vice) or blowing desert dust motes (Arthur)
         ripples.forEach((rp) => {
           rp.x += rp.speed * dt;
           if (rp.x > width + 80) rp.x = -80;
-          ctx.fillStyle = rp.color;
-          ctx.globalAlpha = 0.14;
-          ctx.fillRect(rp.x, horizonY + rp.yOffset, rp.w, 1.5);
+          ctx.fillStyle = isArthur ? '#d9a05b' : rp.color;
+          ctx.globalAlpha = isArthur ? 0.16 : 0.14;
+          ctx.fillRect(rp.x, (isArthur ? roadY - 22 : horizonY) + rp.yOffset, rp.w, 1.5);
         });
         ctx.globalAlpha = 1;
 
-        // Dark coastal promenade strip
-        ctx.fillStyle = 'rgba(8, 8, 12, 0.72)';
+        // Dark coastal promenade (Vice) or warm packed sandy frontier road (Arthur)
+        ctx.fillStyle = isArthur ? 'rgba(62, 34, 15, 0.72)' : 'rgba(8, 8, 12, 0.72)';
         ctx.fillRect(0, roadY - 12, width, height - (roadY - 12));
+        if (isArthur) {
+          ctx.fillStyle = 'rgba(217, 160, 91, 0.22)';
+          ctx.fillRect(0, roadY - 12, width, 2);
+        }
 
-        // Helicopter patrol
+        // Helicopter patrol (Vice) or desert hawks (Arthur)
         chopper.x += chopper.dir * chopper.speed * dt;
         if (chopper.x > width + 90) {
           chopper.dir = -1;
@@ -791,14 +905,23 @@ document.addEventListener('DOMContentLoaded', () => {
           chopper.dir = 1;
         }
         chopper.y = height * 0.21 + Math.sin(t * 0.9) * 8;
-        drawChopper(t);
+        if (isArthur) {
+          drawFrontierBirds(t);
+        } else {
+          drawChopper(t);
+        }
 
-        // Vehicles cruising along the boulevard
+        // Vehicles cruising along the boulevard (Vice) or Cowboys & Horses riding on road (Arthur)
         vehicles.forEach((v) => {
-          v.x += v.dir * v.speed * dt;
+          const speedMult = isArthur ? 0.62 : 1;
+          v.x += v.dir * v.speed * speedMult * dt;
           if (v.dir > 0 && v.x > width + 110) v.x = -110;
           if (v.dir < 0 && v.x < -110) v.x = width + 110;
-          drawVehicle(v, roadY, t);
+          if (isArthur) {
+            drawFrontierRider(v, roadY, t);
+          } else {
+            drawVehicle(v, roadY, t);
+          }
         });
 
         // Trigger stylized distant action bursts
@@ -843,7 +966,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (p.x > width + 30) p.x = -30;
           if (p.x < -30) p.x = width + 30;
 
-          drawPerson(p, boardwalkY);
+          drawPerson(p, boardwalkY, isArthur);
         });
 
         // Draw tracer streaks
@@ -854,8 +977,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const alpha = tr.life / tr.maxLife;
 
           ctx.save();
-          ctx.strokeStyle = `rgba(255, 198, 120, ${alpha})`;
-          ctx.shadowColor = '#ff497d';
+          ctx.strokeStyle = isArthur ? `rgba(245, 180, 90, ${alpha})` : `rgba(255, 198, 120, ${alpha})`;
+          ctx.shadowColor = isArthur ? '#d97706' : '#ff497d';
           ctx.shadowBlur = 10;
           ctx.lineWidth = 2;
           ctx.beginPath();
