@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const animationsEnabled = document.documentElement.getAttribute('data-animations') !== '0' && !prefersReducedMotion;
   const parallaxEnabled = document.documentElement.getAttribute('data-parallax') !== '0' && !prefersReducedMotion && !isMobileViewport;
 
-  // 1. 6-Star Merging FSB Opening Boot Sequence
+  // 1. 6-Star Merging FSB Opening Boot Sequence (Vice City & Arthur Frontier Modes)
   const preloader = document.getElementById('preloader');
   let waitForIntro = false;
   let heroRevealTween = null;
@@ -23,9 +23,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (preloader) {
     let dismissed = false;
+    let activeTimeline = null;
+    let fallbackTimer = 0;
+
     const dismiss = () => {
       if (dismissed) return;
       dismissed = true;
+      clearTimeout(fallbackTimer);
       preloader.classList.add('is-done');
       triggerHeroReveal();
     };
@@ -41,101 +45,131 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    const isProjectDetail = window.location.pathname.includes('/project/');
-    if (prefersReducedMotion || isProjectDetail) {
-      dismiss();
-    } else if (window.gsap) {
-      waitForIntro = true;
-      const stars = Array.from(document.querySelectorAll('.intro-star'));
-      const flash = document.getElementById('intro-merge-flash');
-      const ring = document.getElementById('intro-merge-ring');
-      const emblem = document.getElementById('fsb-emblem-wrap');
-      const barFill = document.getElementById('preloader-bar-fill');
-      const statusText = document.getElementById('preloader-status');
+    const playBootSequence = (isFrontier = false, forceReplay = false) => {
+      const kickerEl = preloader.querySelector('.preloader-kicker');
+      if (kickerEl) {
+        kickerEl.textContent = isFrontier
+          ? 'OUTLAW FRONTIER // CHAPTER I — 1899'
+          : 'FALGUN SINGH BAIS // INTERACTIVE EDITION';
+      }
 
-      // Place the 6 stars on a wide circular orbit around center
-      const radius = isMobileViewport ? 115 : 155;
-      stars.forEach((star, idx) => {
-        const angle = ((idx / 6) * Math.PI * 2) - Math.PI / 2;
-        window.gsap.set(star, {
-          x: Math.cos(angle) * radius,
-          y: Math.sin(angle) * radius,
-          scale: 0.3,
-          rotation: -45,
-          opacity: 0,
+      const isProjectDetail = window.location.pathname.includes('/project/');
+      if (!forceReplay && (prefersReducedMotion || isProjectDetail)) {
+        dismiss();
+        return;
+      }
+
+      if (prefersReducedMotion) {
+        dismiss();
+        return;
+      }
+
+      if (activeTimeline) {
+        activeTimeline.kill();
+        activeTimeline = null;
+      }
+      clearTimeout(fallbackTimer);
+      dismissed = false;
+      preloader.classList.remove('is-done');
+
+      if (window.gsap) {
+        if (!forceReplay) waitForIntro = true;
+        const stars = Array.from(document.querySelectorAll('.intro-star'));
+        const flash = document.getElementById('intro-merge-flash');
+        const ring = document.getElementById('intro-merge-ring');
+        const emblem = document.getElementById('fsb-emblem-wrap');
+        const barFill = document.getElementById('preloader-bar-fill');
+        const statusText = document.getElementById('preloader-status');
+
+        if (barFill) barFill.style.width = '0%';
+        if (emblem) window.gsap.set(emblem, { opacity: 0, scale: 1.38 });
+
+        const radius = isMobileViewport ? 115 : 155;
+        stars.forEach((star, idx) => {
+          const angle = ((idx / 6) * Math.PI * 2) - Math.PI / 2;
+          window.gsap.set(star, {
+            x: Math.cos(angle) * radius,
+            y: Math.sin(angle) * radius,
+            scale: 0.3,
+            rotation: -45,
+            opacity: 0,
+          });
         });
-      });
 
-      const introTl = window.gsap.timeline({
-        onComplete: () => setTimeout(dismiss, 220),
-      });
+        activeTimeline = window.gsap.timeline({
+          onComplete: () => setTimeout(dismiss, 220),
+        });
 
-      // Step 1: 6 Stars ignite sequentially
-      introTl.to(stars, {
-        opacity: 1,
-        scale: 1.15,
-        rotation: 0,
-        duration: 0.36,
-        stagger: 0.06,
-        ease: 'back.out(2)',
-      });
+        activeTimeline.to(stars, {
+          opacity: 1,
+          scale: 1.15,
+          rotation: isFrontier ? 120 : 0,
+          duration: 0.36,
+          stagger: 0.06,
+          ease: 'back.out(2)',
+        });
 
-      // Step 2: 6 Stars spiral & merge into center
-      introTl.to(stars, {
-        x: 0,
-        y: 0,
-        scale: 0.25,
-        rotation: 180,
-        opacity: 0,
-        duration: 0.52,
-        ease: 'power3.in',
-      }, '+=0.1');
+        activeTimeline.to(stars, {
+          x: 0,
+          y: 0,
+          scale: 0.25,
+          rotation: isFrontier ? 360 : 180,
+          opacity: 0,
+          duration: 0.52,
+          ease: 'power3.in',
+        }, '+=0.1');
 
-      // Step 3: Neon merge flash + shockwave ring
-      if (flash) {
-        introTl.fromTo(
-          flash,
-          { scale: 0.5, opacity: 1 },
-          { scale: 12, opacity: 0, duration: 0.5, ease: 'power2.out' },
-          '-=0.14'
-        );
+        if (flash) {
+          activeTimeline.fromTo(
+            flash,
+            { scale: 0.5, opacity: 1 },
+            { scale: 12, opacity: 0, duration: 0.5, ease: 'power2.out' },
+            '-=0.14'
+          );
+        }
+        if (ring) {
+          activeTimeline.fromTo(
+            ring,
+            { scale: 0.6, opacity: 0.95 },
+            { scale: 6.5, opacity: 0, duration: 0.6, ease: 'power2.out' },
+            '<'
+          );
+        }
+
+        if (emblem) {
+          activeTimeline.fromTo(
+            emblem,
+            { scale: 1.38, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.8)' },
+            '-=0.45'
+          );
+        }
+
+        const progressObj = { val: 0 };
+        activeTimeline.to(progressObj, {
+          val: 100,
+          duration: 0.95,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            const pct = Math.round(progressObj.val);
+            if (barFill) barFill.style.width = `${pct}%`;
+            if (statusText) {
+              statusText.textContent = pct < 100
+                ? (isFrontier ? `CAMPFIRE LOADING ${pct}%` : `LOADING ${pct}%`)
+                : (isFrontier ? 'OUTLAW READY // ENTERING FRONTIER' : 'READY // ENTERING HORIZON');
+            }
+          },
+        }, '-=0.2');
+
+        fallbackTimer = setTimeout(dismiss, 3600);
+      } else {
+        fallbackTimer = setTimeout(dismiss, 1400);
       }
-      if (ring) {
-        introTl.fromTo(
-          ring,
-          { scale: 0.6, opacity: 0.95 },
-          { scale: 6.5, opacity: 0, duration: 0.6, ease: 'power2.out' },
-          '<'
-        );
-      }
+    };
 
-      // Step 4: Original FSB Crest stamps in & loading bar fills 0 -> 100%
-      if (emblem) {
-        introTl.fromTo(
-          emblem,
-          { scale: 1.38, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.8)' },
-          '-=0.45'
-        );
-      }
-
-      const progressObj = { val: 0 };
-      introTl.to(progressObj, {
-        val: 100,
-        duration: 0.95,
-        ease: 'power2.inOut',
-        onUpdate: () => {
-          const pct = Math.round(progressObj.val);
-          if (barFill) barFill.style.width = `${pct}%`;
-          if (statusText) statusText.textContent = pct < 100 ? `LOADING ${pct}%` : 'READY // ENTERING HORIZON';
-        },
-      }, '-=0.2');
-
-      // Safety fallback in case anything interrupts timeline
-      setTimeout(dismiss, 3600);
-    } else {
-      setTimeout(dismiss, 1400);
-    }
+    window.__playFsbBootIntro = playBootSequence;
+    const initialArthurBoot = document.documentElement.classList.contains('is-arthur-boot');
+    playBootSequence(initialArthurBoot, false);
   }
 
   // 2. Page Transitions
@@ -1870,6 +1904,58 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => { banner.remove(); }, 3200);
     };
 
+    let arthurActive = false;
+    let arthurHudEl = null;
+
+    const disableArthurMode = () => {
+      arthurActive = false;
+      document.documentElement.classList.remove('is-arthur-boot');
+      document.body.classList.remove('is-arthur-mode');
+      try { localStorage.removeItem('fsb_arthur_mode'); } catch (e) {}
+      if (arthurHudEl) {
+        arthurHudEl.remove();
+        arthurHudEl = null;
+      }
+      const kickerEl = document.querySelector('#preloader .preloader-kicker');
+      if (kickerEl) kickerEl.textContent = 'FALGUN SINGH BAIS // INTERACTIVE EDITION';
+      showCheatToast('FRONTIER EXITED', 'WELCOME BACK TO VICE HORIZON');
+    };
+
+    const enableArthurMode = (replayOpening = true) => {
+      if (arthurActive && replayOpening) {
+        disableArthurMode();
+        return;
+      }
+      arthurActive = true;
+      document.documentElement.classList.add('is-arthur-boot');
+      document.body.classList.add('is-arthur-mode');
+      try { localStorage.setItem('fsb_arthur_mode', '1'); } catch (e) {}
+
+      if (!arthurHudEl) {
+        arthurHudEl = document.createElement('div');
+        arthurHudEl.id = 'arthur-honor-hud';
+        arthurHudEl.className = 'arthur-honor-hud';
+        arthurHudEl.setAttribute('role', 'status');
+        arthurHudEl.innerHTML = `
+          <div class="arthur-honor-meta">
+            <strong>RED FRONTIER // 1899</strong>
+            <span>HIGH HONOR · OUTLAW EDITION</span>
+          </div>
+          <button type="button" class="arthur-exit-btn">EXIT</button>
+        `;
+        document.body.appendChild(arthurHudEl);
+        arthurHudEl.querySelector('.arthur-exit-btn')?.addEventListener('click', disableArthurMode);
+      }
+
+      if (replayOpening && window.__playFsbBootIntro) {
+        window.__playFsbBootIntro(true, true);
+      }
+    };
+
+    if (document.documentElement.classList.contains('is-arthur-boot')) {
+      enableArthurMode(false);
+    }
+
     // Keyboard Cheat Listener
     window.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
@@ -1890,6 +1976,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (keyBuffer.endsWith('vice')) {
           keyBuffer = '';
           enableOverdrive();
+        } else if (keyBuffer.endsWith('arthur')) {
+          keyBuffer = '';
+          enableArthurMode(true);
         } else if (keyBuffer.endsWith('raul')) {
           keyBuffer = '';
           triggerInstantMoney(500000, 'RAUL');
@@ -1982,7 +2071,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Developer Console Secret Hint
     if (typeof console !== 'undefined' && console.log) {
       console.log(
-        '%c FSB // VICE PORTFOLIO ENGINE %c Try typing: vice | raul | hesoyam | vhs | respect — or ↑↑↓↓ — or fire the G17 on empty space!',
+        '%c FSB // VICE PORTFOLIO ENGINE %c Try typing: vice | arthur | raul | hesoyam | vhs | respect — or ↑↑↓↓ — or fire on empty space!',
         'background: linear-gradient(90deg, #ff497d, #ff985c); color: #08080c; font-weight: bold; padding: 4px 8px; border-radius: 4px;',
         'color: #38e8ff; font-family: monospace; padding: 4px;'
       );

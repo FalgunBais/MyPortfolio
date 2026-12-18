@@ -2523,3 +2523,171 @@ body.is-vhs-mode {
   85% { opacity: 1; }
   100% { transform: translateY(104vh) rotate(320deg); opacity: 0; }
 }
+
+/* ==========================================================================
+   EASTER EGG ("arthur") — RED FRONTIER WESTERN THEME & OPENING BOOT
+   ========================================================================== */
+html.is-arthur-boot,
+body.is-arthur-mode {
+  --bg-deep: #0d0706;
+  --bg-midnight: #1e0f0c;
+  --accent-pink: #b91c1c;
+  --accent-cyan: #d9a05b;
+  --accent-orange: #c2410c;
+  --accent-lavender: #b49a78;
+  --text-primary: #f5ebd6;
+  --text-muted: rgba(245, 235, 214, 0.78);
+  --text-subtle: rgba(245, 235, 214, 0.54);
+  --panel-bg: rgba(26, 14, 11, 0.86);
+  --panel-bg-hover: rgba(38, 20, 15, 0.94);
+  --border: rgba(217, 160, 91, 0.28);
+  --font-display: 'Rye', 'Cinzel', Georgia, serif;
+}
+
+html.is-arthur-boot body,
+body.is-arthur-mode {
+  background: radial-gradient(circle at 22% 0%, #2a110d 0%, #0d0706 60%);
+  background-color: #0d0706;
+}
+
+html.is-arthur-boot .preloader,
+body.is-arthur-mode .preloader {
+  background: radial-gradient(circle at 50% 45%, #5c110d 0%, #1d0706 52%, #080404 100%);
+}
+
+html.is-arthur-boot .fsb-crest,
+body.is-arthur-mode .fsb-crest {
+  background: linear-gradient(155deg, #991b1b 0%, #450a0a 65%, #1c0505 100%);
+  border: 2px solid #d9a05b;
+  box-shadow:
+    0 20px 55px -8px rgba(185, 28, 28, 0.85),
+    0 0 36px -6px rgba(217, 160, 91, 0.45),
+    inset 0 0 18px rgba(217, 160, 91, 0.22);
+}
+
+html.is-arthur-boot .fsb-crest::after,
+body.is-arthur-mode .fsb-crest::after {
+  border-color: rgba(217, 160, 91, 0.65);
+}
+
+html.is-arthur-boot .fsb-crest-letters,
+body.is-arthur-mode .fsb-crest-letters {
+  color: #f5ebd6;
+  text-shadow: 0 3px 0 #2b0707, 0 0 18px rgba(217, 160, 91, 0.55);
+}
+
+html.is-arthur-boot .intro-star,
+body.is-arthur-mode .intro-star {
+  color: #d9a05b;
+}
+
+html.is-arthur-boot .preloader-kicker,
+body.is-arthur-mode .preloader-kicker {
+  color: #d9a05b;
+}
+
+body.is-arthur-mode .vice-sky {
+  background:
+    radial-gradient(circle at 50% 62%, rgba(217, 119, 6, 0.45) 0%, transparent 48%),
+    linear-gradient(180deg, #0b0404 0%, #2a0b09 30%, #6b1410 58%, #b91c1c 80%, #d97706 100%);
+}
+
+body.is-arthur-mode .vice-sun {
+  background: linear-gradient(180deg, #fef3c7 0%, #d97706 46%, #991b1b 100%);
+  box-shadow: 0 0 110px rgba(185, 28, 28, 0.72), 0 0 42px rgba(217, 160, 91, 0.45);
+}
+
+body.is-arthur-mode .vice-skyline,
+body.is-arthur-mode .vice-palms {
+  filter: sepia(0.75) hue-rotate(-24deg) brightness(0.78);
+}
+
+body.is-arthur-mode .hero-mega-title {
+  background: linear-gradient(180deg, #fff8eb 18%, #d9a05b 62%, #b91c1c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 8px 24px rgba(10, 4, 4, 0.96));
+}
+
+body.is-arthur-mode .btn-vice-primary {
+  background: linear-gradient(135deg, #b91c1c, #d97706);
+  color: #fff8eb;
+  box-shadow: 0 12px 28px -8px rgba(185, 28, 28, 0.75), 0 0 0 1px rgba(217, 160, 91, 0.45);
+}
+
+body.is-arthur-mode .floating-nav {
+  background: rgba(18, 9, 7, 0.86);
+  border-color: rgba(217, 160, 91, 0.28);
+  box-shadow: 0 16px 38px -18px rgba(0, 0, 0, 0.88);
+}
+
+/* Dusty Frontier Trail in Arthur Mode */
+body.is-arthur-mode .track-road-curb { stroke: rgba(62, 38, 24, 0.92); }
+body.is-arthur-mode .track-road-edges { stroke: rgba(217, 160, 91, 0.26); }
+body.is-arthur-mode .track-road-base { stroke: #24150e; }
+body.is-arthur-mode .track-road-dashes { stroke: rgba(217, 160, 91, 0.48); }
+
+/* Western Single-Action Revolver Cursor in Arthur Mode */
+@media (hover: hover) and (pointer: fine) {
+  body.is-arthur-mode {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='rotate(16 14 12)'%3E%3Cpath d='M1 7 H16 L18 6 H22 L24 9 L20 13 L23 26 H16.5 L14 15 H10.5 C9 15 8.5 13 9.5 11.2 L10.5 10 H1 Z' fill='%23291912' stroke='%23d9a05b' stroke-width='1.1'/%3E%3Crect x='11' y='6.5' width='5.5' height='4' rx='1' fill='%23593a27' stroke='%23d9a05b' stroke-width='0.8'/%3E%3Crect x='1.5' y='4.6' width='2' height='2' fill='%23b91c1c'/%3E%3C/g%3E%3C/svg%3E") 3 4, auto;
+  }
+
+  body.is-arthur-mode a,
+  body.is-arthur-mode button,
+  body.is-arthur-mode [role='tab'],
+  body.is-arthur-mode .btn,
+  body.is-arthur-mode .filter-btn,
+  body.is-arthur-mode .nav-link,
+  body.is-arthur-mode .mission-card {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='rotate(16 14 12)'%3E%3Cpath d='M1 7 H16 L18 6 H22 L24 9 L20 13 L23 26 H16.5 L14 15 H10.5 C9 15 8.5 13 9.5 11.2 L10.5 10 H1 Z' fill='%23450a0a' stroke='%23f5ebd6' stroke-width='1.1'/%3E%3Crect x='11' y='6.5' width='5.5' height='4' rx='1' fill='%23d9a05b'/%3E%3Ccircle cx='2.5' cy='5.6' r='1.6' fill='%23d9a05b'/%3E%3C/g%3E%3C/svg%3E") 3 4, pointer;
+  }
+}
+
+/* Frontier Honor HUD */
+.arthur-honor-hud {
+  position: fixed;
+  top: 86px;
+  left: 22px;
+  z-index: 985;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: rgba(20, 10, 8, 0.92);
+  border: 1px solid #d9a05b;
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.88), 0 0 24px -8px rgba(185, 28, 28, 0.6);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  animation: overdriveSlideIn 280ms var(--ease-out);
+}
+
+.arthur-honor-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.arthur-honor-meta strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  color: #f5ebd6;
+}
+
+.arthur-honor-meta span {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  color: #d9a05b;
+}
+
+.arthur-exit-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 160, 91, 0.55);
+  background: rgba(185, 28, 28, 0.25);
+  color: #f5ebd6;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  cursor: pointer;
+}

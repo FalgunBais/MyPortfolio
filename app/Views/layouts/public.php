@@ -106,7 +106,7 @@ foreach ($sections as $sec) {
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?<?= Helpers::e($fontQuery) ?>&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?<?= Helpers::e($fontQuery) ?>&family=Cinzel:wght@600;700;800&family=Rye&display=swap" rel="stylesheet">
 
   <?php
     $cssVer = @filemtime(PUBLIC_ROOT . '/assets/css/main.css') ?: time();
@@ -142,6 +142,15 @@ foreach ($sections as $sec) {
       })();
     </script>
   <?php endif; ?>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('fsb_arthur_mode') === '1') {
+          document.documentElement.classList.add('is-arthur-boot');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
