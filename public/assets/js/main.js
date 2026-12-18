@@ -1301,6 +1301,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       driftCar.classList.add('is-visible');
+      animateDriftCar(performance.now());
     };
 
     const findLengthForY = (desiredY) => {
@@ -1484,6 +1485,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const nextIdx = (activeSectorIdx + 1) % stageSections.length;
       stageSections[nextIdx].scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     });
+
+    window.__viceSyncPursuit = (active) => {
+      if (copCar) {
+        copCar.classList.toggle('is-chasing', Boolean(active));
+      }
+      if (active) {
+        copS = Math.max(0, currentS - 210);
+      }
+      animateDriftCar(performance.now());
+    };
 
     buildTrackGeometry();
     window.addEventListener('resize', buildTrackGeometry);
@@ -1690,6 +1701,9 @@ document.addEventListener('DOMContentLoaded', () => {
         hudEl.remove();
         hudEl = null;
       }
+      if (window.__viceSyncPursuit) {
+        window.__viceSyncPursuit(false);
+      }
     };
 
     const enableOverdrive = () => {
@@ -1716,11 +1730,11 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(hudEl);
       hudEl.querySelector('.overdrive-clear-btn')?.addEventListener('click', disableOverdrive);
 
+      if (window.__viceSyncPursuit) {
+        window.__viceSyncPursuit(true);
+      }
       if (window.__viceTriggerSkylineFireworks) {
         window.__viceTriggerSkylineFireworks();
-      }
-      if (prefersReducedMotion) {
-        window.dispatchEvent(new Event('scroll'));
       }
     };
 

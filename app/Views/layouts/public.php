@@ -108,7 +108,11 @@ foreach ($sections as $sec) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?<?= Helpers::e($fontQuery) ?>&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="<?= Helpers::e(Helpers::asset('assets/css/main.css')) ?>">
+  <?php
+    $cssVer = @filemtime(PUBLIC_ROOT . '/assets/css/main.css') ?: time();
+    $jsVer = @filemtime(PUBLIC_ROOT . '/assets/js/main.js') ?: time();
+  ?>
+  <link rel="stylesheet" href="<?= Helpers::e(Helpers::asset('assets/css/main.css') . '?v=' . $cssVer) ?>">
 
   <style>
     :root {
@@ -334,6 +338,6 @@ foreach ($sections as $sec) {
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-  <script src="<?= Helpers::e(Helpers::asset('assets/js/main.js')) ?>" defer></script>
+  <script src="<?= Helpers::e(Helpers::asset('assets/js/main.js') . '?v=' . $jsVer) ?>" defer></script>
 </body>
 </html>

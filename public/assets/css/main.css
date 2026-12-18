@@ -690,6 +690,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
    ========================================================================== */
 .hero-vice {
   position: relative;
+  isolation: isolate;
+  z-index: 1;
   min-height: 100svh;
   display: flex;
   align-items: center;
@@ -1124,6 +1126,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .section-block {
   padding: 108px 0;
   position: relative;
+  isolation: isolate;
+  z-index: 1;
 }
 
 .section-header,
