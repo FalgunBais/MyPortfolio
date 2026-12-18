@@ -1,0 +1,33 @@
+# Environment & Secrets
+.env
+*.env.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies
+/vendor/
+
+# Logs
+*.log
+
+# User-uploaded media (preserve directory structure & initial seeded covers)
+public/uploads/avatars/*
+!public/uploads/avatars/.gitkeep
+public/uploads/certificates/*
+!public/uploads/certificates/.gitkeep
+public/uploads/logos/*
+!public/uploads/logos/.gitkeep
+public/uploads/branding/*
+!public/uploads/branding/.gitkeep
+public/uploads/resumes/*
+!public/uploads/resumes/.gitkeep
+public/uploads/backgrounds/*
+!public/uploads/backgrounds/.gitkeep
+public/uploads/audio/*
+!public/uploads/audio/.gitkeep
+public/uploads/projects/*
+!public/uploads/projects/*.svg

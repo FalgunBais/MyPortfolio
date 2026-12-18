@@ -1,0 +1,13 @@
+{
+  "name": "falgunbais/portfolio",
+  "description": "Dynamic personal portfolio website and PHP 8.2+ admin dashboard for Falgun Singh Bais",
+  "type": "project",
+  "require": {
+    "php": ">=8.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/"
+    }
+  }
+}

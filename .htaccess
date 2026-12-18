@@ -1,0 +1,10 @@
+# Optional root rewrite so MAMP/XAMPP subdirectory installs (e.g. /htdocs/MyPortfolio)
+# route cleanly into public/ without exposing app/, config/, or database/.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|database|vendor)/ - [F,L]
+    RewriteRule ^\.env - [F,L]
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>

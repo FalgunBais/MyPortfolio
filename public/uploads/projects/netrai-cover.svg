@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" fill="none">
+  <rect width="800" height="500" fill="#100B20"/>
+  <circle cx="400" cy="240" r="220" fill="#38E8FF" fill-opacity="0.07"/>
+  <rect x="24" y="24" width="752" height="452" rx="20" stroke="#A78BFA" stroke-opacity="0.28" stroke-width="1.5"/>
+  <circle cx="400" cy="240" r="122" stroke="#A78BFA" stroke-opacity="0.4" stroke-width="1.5"/>
+  <circle cx="400" cy="240" r="80" stroke="#38E8FF" stroke-width="2" stroke-dasharray="10 6"/>
+  <circle cx="400" cy="240" r="38" fill="#FF497D" fill-opacity="0.18" stroke="#FF497D" stroke-width="2"/>
+  <circle cx="400" cy="240" r="10" fill="#FF985C"/>
+  <path d="M216 240 H260 M540 240 H584 M400 84 V112 M400 368 V396" stroke="#38E8FF" stroke-width="2" stroke-linecap="round"/>
+  <rect x="492" y="152" width="166" height="62" rx="12" fill="#08080C" stroke="#FF497D" stroke-opacity="0.6"/>
+  <text x="510" y="179" fill="#FFF1E6" font-family="ui-monospace, monospace" font-size="12">XAI SALIENCY</text>
+  <text x="510" y="199" fill="#38E8FF" font-family="ui-monospace, monospace" font-size="13">INTERPRETABLE</text>
+  <text x="64" y="76" fill="#FF497D" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">MISSION 03 // HEALTHCARE AI</text>
+  <text x="64" y="442" fill="#FFF1E6" font-family="Impact, system-ui, sans-serif" font-size="34" letter-spacing="2">NETRAI</text>
+</svg>

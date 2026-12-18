@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" fill="none">
+  <rect width="800" height="500" fill="#08080C"/>
+  <circle cx="240" cy="240" r="220" fill="#FF497D" fill-opacity="0.08"/>
+  <rect x="24" y="24" width="752" height="452" rx="20" stroke="#A78BFA" stroke-opacity="0.28" stroke-width="1.5"/>
+  <rect x="96" y="122" width="608" height="238" rx="14" fill="#100B20" stroke="#A78BFA" stroke-opacity="0.35"/>
+  <line x1="96" y1="168" x2="704" y2="168" stroke="#A78BFA" stroke-opacity="0.25"/>
+  <circle cx="122" cy="145" r="5" fill="#FF497D"/>
+  <circle cx="140" cy="145" r="5" fill="#FF985C"/>
+  <circle cx="158" cy="145" r="5" fill="#38E8FF"/>
+  <rect x="122" y="192" width="380" height="12" rx="6" fill="#2c2249"/>
+  <rect x="122" y="220" width="460" height="12" rx="6" fill="#2c2249"/>
+  <rect x="122" y="248" width="520" height="18" rx="6" fill="#FF497D" fill-opacity="0.25" stroke="#FF497D"/>
+  <rect x="122" y="282" width="320" height="12" rx="6" fill="#2c2249"/>
+  <rect x="122" y="310" width="410" height="12" rx="6" fill="#38E8FF" fill-opacity="0.35"/>
+  <text x="64" y="76" fill="#A78BFA" font-family="ui-monospace, monospace" font-size="14" letter-spacing="2">MISSION 04 // CYBERSECURITY</text>
+  <text x="64" y="442" fill="#FFF1E6" font-family="Impact, system-ui, sans-serif" font-size="34" letter-spacing="2">SUSPICIOUS LOGIN DETECTION</text>
+</svg>
