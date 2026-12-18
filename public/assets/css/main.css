@@ -296,6 +296,60 @@ button, input, textarea, select { font: inherit; color: inherit; }
   gap: 8px;
 }
 
+.autoscroll-group {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 241, 230, 0.16);
+  background: rgba(16, 11, 32, 0.78);
+  overflow: hidden;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.autoscroll-group.is-active {
+  border-color: var(--accent-pink);
+  box-shadow: 0 0 18px -6px rgba(255, 73, 125, 0.7);
+}
+
+.cruise-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.autoscroll-group.is-active .cruise-btn {
+  color: var(--accent-pink);
+}
+
+.cruise-btn .cruise-icon-pause { display: none; }
+.autoscroll-group.is-active .cruise-icon-play { display: none; }
+.autoscroll-group.is-active .cruise-icon-pause { display: block; }
+
+.cruise-speed-btn {
+  padding: 7px 9px 7px 7px;
+  border: none;
+  border-left: 1px solid rgba(255, 241, 230, 0.12);
+  background: rgba(8, 8, 12, 0.45);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+.cruise-speed-btn:hover {
+  background: rgba(56, 232, 255, 0.14);
+}
+
 .sound-btn {
   display: inline-flex;
   align-items: center;
@@ -1849,7 +1903,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 @media (max-width: 820px) {
   .desktop-nav,
-  .sound-label {
+  .sound-label,
+  .cruise-label {
     display: none;
   }
 

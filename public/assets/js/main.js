@@ -1351,4 +1351,121 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // 16. Auto-Scroll Reading Cruise Control
+  const autoGroup = document.getElementById('autoscroll-group');
+  const autoToggle = document.getElementById('autoscroll-toggle');
+  const autoSpeedBtn = document.getElementById('autoscroll-speed');
+
+  if (autoGroup && autoToggle) {
+    const speeds = [
+      { label: '1x', pxPerSec: 64 },
+      { label: '1.5x', pxPerSec: 105 },
+      { label: '2x', pxPerSec: 165 },
+    ];
+    let speedIdx = 0;
+    let isCruising = false;
+    let cruiseRaf = 0;
+    let lastCruiseTs = 0;
+    let virtualY = window.scrollY;
+
+    const stopCruise = () => {
+      if (!isCruising) return;
+      isCruising = false;
+      if (cruiseRaf) {
+        cancelAnimationFrame(cruiseRaf);
+        cruiseRaf = 0;
+      }
+      document.documentElement.style.scrollBehavior = '';
+      autoGroup.classList.remove('is-active');
+      autoToggle.setAttribute('aria-pressed', 'false');
+      autoToggle.setAttribute('title', 'Auto-Scroll Cruise (Off)');
+    };
+
+    const stepCruise = (now) => {
+      if (!isCruising) return;
+      const dt = Math.min(0.05, (now - lastCruiseTs) / 1000);
+      lastCruiseTs = now;
+
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      virtualY += speeds[speedIdx].pxPerSec * dt;
+
+      if (virtualY >= maxScroll) {
+        window.scrollTo(0, maxScroll);
+        stopCruise();
+        return;
+      }
+
+      window.scrollTo(0, virtualY);
+      cruiseRaf = requestAnimationFrame(stepCruise);
+    };
+
+    const startCruise = () => {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (window.scrollY >= maxScroll - 4) {
+        window.scrollTo(0, 0);
+        virtualY = 0;
+      } else {
+        virtualY = window.scrollY;
+      }
+
+      isCruising = true;
+      lastCruiseTs = performance.now();
+      document.documentElement.style.scrollBehavior = 'auto';
+      autoGroup.classList.add('is-active');
+      autoToggle.setAttribute('aria-pressed', 'true');
+      autoToggle.setAttribute('title', `Auto-Scroll Cruise (${speeds[speedIdx].label})`);
+      cruiseRaf = requestAnimationFrame(stepCruise);
+    };
+
+    autoToggle.addEventListener('click', () => {
+      if (isCruising) {
+        stopCruise();
+      } else {
+        startCruise();
+      }
+    });
+
+    if (autoSpeedBtn) {
+      autoSpeedBtn.addEventListener('click', () => {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        autoSpeedBtn.textContent = speeds[speedIdx].label;
+        if (isCruising) {
+          autoToggle.setAttribute('title', `Auto-Scroll Cruise (${speeds[speedIdx].label})`);
+        }
+      });
+    }
+
+    // Automatically yield control when visitor manually scrolls, jumps, or types
+    ['wheel', 'touchstart'].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (isCruising) stopCruise();
+      }, { passive: true });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!isCruising) return;
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) {
+        stopCruise();
+      }
+    });
+
+    document.querySelectorAll('.nav-link, .mobile-nav-link, #drift-car-3d').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (isCruising) stopCruise();
+      });
+    });
+
+    if (contactForm) {
+      contactForm.addEventListener('focusin', () => {
+        if (isCruising) stopCruise();
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isCruising) {
+        stopCruise();
+      }
+    });
+  }
 });

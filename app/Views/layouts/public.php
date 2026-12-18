@@ -181,6 +181,28 @@ foreach ($sections as $sec) {
       </nav>
 
       <div class="header-actions">
+        <div class="autoscroll-group" id="autoscroll-group">
+          <button
+            type="button"
+            id="autoscroll-toggle"
+            class="cruise-btn"
+            aria-pressed="false"
+            aria-label="Toggle automatic reading scroll"
+            title="Auto-Scroll Cruise (Off)"
+          >
+            <i data-lucide="play" class="icon-xs cruise-icon-play"></i>
+            <i data-lucide="pause" class="icon-xs cruise-icon-pause"></i>
+            <span class="cruise-label">AUTO SCROLL</span>
+          </button>
+          <button
+            type="button"
+            id="autoscroll-speed"
+            class="cruise-speed-btn"
+            aria-label="Cycle auto-scroll speed"
+            title="Change auto-scroll speed"
+          >1x</button>
+        </div>
+
         <?php if ($enableAmbientSound): ?>
           <button
             type="button"
