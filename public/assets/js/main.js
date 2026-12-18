@@ -146,6 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const cat = card.getAttribute('data-skill-cat') || '';
           card.classList.toggle('is-hidden', sel !== 'all' && cat !== sel);
         });
+        window.dispatchEvent(new Event('resize'));
       });
     });
   }
@@ -167,6 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
           card.classList.toggle('is-hidden', sel !== 'all' && cat !== sel);
         });
         if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+        window.dispatchEvent(new Event('resize'));
       });
     });
   }
@@ -188,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
           entry.classList.toggle('is-hidden', sel !== 'all' && kind !== sel);
         });
         if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+        window.dispatchEvent(new Event('resize'));
       });
     });
   }
@@ -1046,7 +1049,217 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 12. AJAX Contact Form
+  // 14. Winding Segment-Gap Track & 3D Drifting Waypoint Card
+  const trackStage = document.getElementById('portfolio-track-stage');
+  const trackSvg = document.getElementById('segment-track-svg');
+  const roadBase = document.getElementById('track-road-base');
+  const roadDashes = document.getElementById('track-road-dashes');
+  const roadGlow = document.getElementById('track-road-glow');
+  const waypointsGroup = document.getElementById('track-waypoints');
+  const driftCard = document.getElementById('drift-card-3d');
+  const driftInner = driftCard ? driftCard.querySelector('.drift-card-inner') : null;
+  const driftCodeEl = document.getElementById('drift-sector-code');
+  const driftPctEl = document.getElementById('drift-pct');
+  const driftNameEl = document.getElementById('drift-sector-name');
+
+  if (trackStage && trackSvg && roadBase && roadDashes && roadGlow && driftCard && driftInner) {
+    const sectorMeta = {
+      hero: { code: '00 // HOME', name: 'HORIZON' },
+      about: { code: '01 // PROFILE', name: 'DOSSIER' },
+      skills: { code: '02 // SKILLS', name: 'SKILL TREE' },
+      projects: { code: '03 // MISSIONS', name: 'PORTFOLIO' },
+      experience: { code: '04 // TIMELINE', name: 'CAREER' },
+      contact: { code: '05 // CONTACT', name: 'TRANSMIT' },
+    };
+
+    let stageSections = [];
+    let totalPathLen = 0;
+    let waypointYs = [];
+    let currentS = 0;
+    let targetS = 0;
+    let activeSectorIdx = 0;
+    let trackRaf = 0;
+
+    const buildTrackGeometry = () => {
+      if (window.innerWidth <= 980) {
+        totalPathLen = 0;
+        driftCard.classList.remove('is-visible');
+        return;
+      }
+
+      stageSections = Array.from(trackStage.querySelectorAll(':scope > section[id]'));
+      if (stageSections.length < 2) return;
+
+      const stageW = trackStage.clientWidth;
+      const stageH = trackStage.scrollHeight;
+      trackSvg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
+      trackSvg.style.height = `${stageH}px`;
+
+      const xLeft = Math.max(38, Math.min(84, (stageW - 1200) * 0.34));
+      const xRight = stageW - xLeft;
+      const r = 42;
+
+      const firstSec = stageSections[0];
+      const startY = Math.max(120, firstSec.offsetTop + firstSec.offsetHeight - 76);
+      let side = 'left';
+      let d = `M ${xLeft} ${startY}`;
+      const wpCoords = [{ x: xLeft, y: startY }];
+
+      for (let i = 1; i < stageSections.length; i++) {
+        const sec = stageSections[i];
+        const gapY = sec.offsetTop + 18;
+        const fromX = side === 'left' ? xLeft : xRight;
+        const toX = side === 'left' ? xRight : xLeft;
+        const dirSign = toX > fromX ? 1 : -1;
+
+        // Vertical drop to the gap + smooth rounded turn + sweep across the gap + rounded turn down
+        d += ` L ${fromX} ${gapY - r}`;
+        d += ` Q ${fromX} ${gapY} ${fromX + dirSign * r} ${gapY}`;
+        d += ` L ${toX - dirSign * r} ${gapY}`;
+        d += ` Q ${toX} ${gapY} ${toX} ${gapY + r}`;
+
+        wpCoords.push({ x: (fromX + toX) * 0.5, y: gapY });
+        side = side === 'left' ? 'right' : 'left';
+      }
+
+      const lastSec = stageSections[stageSections.length - 1];
+      const endY = Math.max(startY + 120, lastSec.offsetTop + lastSec.offsetHeight - 110);
+      const finalX = side === 'left' ? xLeft : xRight;
+      d += ` L ${finalX} ${endY}`;
+      wpCoords.push({ x: finalX, y: endY });
+
+      roadBase.setAttribute('d', d);
+      roadDashes.setAttribute('d', d);
+      roadGlow.setAttribute('d', d);
+
+      totalPathLen = roadGlow.getTotalLength();
+      roadGlow.style.strokeDasharray = `${totalPathLen}`;
+      roadGlow.style.strokeDashoffset = `${totalPathLen}`;
+
+      if (waypointsGroup) {
+        waypointsGroup.innerHTML = '';
+        waypointYs = wpCoords.map((pt) => {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', String(pt.x));
+          c.setAttribute('cy', String(pt.y));
+          c.setAttribute('r', '5.5');
+          c.setAttribute('class', 'track-waypoint-dot');
+          waypointsGroup.appendChild(c);
+          return { el: c, y: pt.y };
+        });
+      }
+
+      driftCard.classList.add('is-visible');
+    };
+
+    const findLengthForY = (desiredY) => {
+      if (totalPathLen <= 0) return 0;
+      const startPt = roadGlow.getPointAtLength(0);
+      const endPt = roadGlow.getPointAtLength(totalPathLen);
+      if (desiredY <= startPt.y) return 0;
+      if (desiredY >= endPt.y) return totalPathLen;
+
+      let lo = 0;
+      let hi = totalPathLen;
+      for (let iter = 0; iter < 15; iter++) {
+        const mid = (lo + hi) * 0.5;
+        const pt = roadGlow.getPointAtLength(mid);
+        if (pt.y < desiredY) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      return (lo + hi) * 0.5;
+    };
+
+    const updateSectorBadge = (probeY, progressRatio) => {
+      let idx = 0;
+      for (let i = 0; i < stageSections.length; i++) {
+        if (probeY >= stageSections[i].offsetTop - 80) {
+          idx = i;
+        }
+      }
+      activeSectorIdx = idx;
+      const secId = stageSections[idx]?.id || 'hero';
+      const meta = sectorMeta[secId] || { code: `0${idx} // SECTOR`, name: secId.toUpperCase() };
+      if (driftCodeEl) driftCodeEl.textContent = meta.code;
+      if (driftNameEl) driftNameEl.textContent = meta.name;
+      if (driftPctEl) driftPctEl.textContent = `${Math.round(progressRatio * 100)}%`;
+    };
+
+    const animateDriftTrack = () => {
+      if (totalPathLen > 0 && window.innerWidth > 980) {
+        const stageRect = trackStage.getBoundingClientRect();
+        const viewportProbeY = Math.max(0, window.innerHeight * 0.48 - stageRect.top);
+        targetS = findLengthForY(viewportProbeY);
+
+        const diff = targetS - currentS;
+        currentS += prefersReducedMotion ? diff : diff * 0.14;
+        if (Math.abs(diff) < 0.25) currentS = targetS;
+
+        const pt = roadGlow.getPointAtLength(currentS);
+        const ahead = roadGlow.getPointAtLength(Math.min(totalPathLen, currentS + 6));
+        const behind = roadGlow.getPointAtLength(Math.max(0, currentS - 6));
+        const dx = ahead.x - behind.x;
+        const dy = ahead.y - behind.y;
+
+        // Horizontal drift velocity and 3D banking angles
+        const horizRatio = Math.max(-1, Math.min(1, dx / 12));
+        const velFactor = Math.max(-1, Math.min(1, diff / 45));
+        const yawZ = horizRatio * 11 + velFactor * 6;
+        const bankY = horizRatio * 24 + velFactor * 10;
+        const pitchX = -velFactor * 14 + (1 - Math.abs(horizRatio)) * 8;
+
+        const cardW = driftCard.offsetWidth || 152;
+        const cardH = driftCard.offsetHeight || 62;
+        const clampedX = Math.max(12, Math.min(trackStage.clientWidth - cardW - 12, pt.x - cardW * 0.5));
+        const clampedY = pt.y - cardH * 0.5;
+
+        driftCard.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0)`;
+        driftInner.style.transform = `rotateX(${pitchX.toFixed(1)}deg) rotateY(${bankY.toFixed(1)}deg) rotateZ(${yawZ.toFixed(1)}deg)`;
+
+        roadGlow.style.strokeDashoffset = `${Math.max(0, totalPathLen - currentS)}`;
+
+        waypointYs.forEach((wp) => {
+          wp.el.classList.toggle('is-reached', pt.y >= wp.y - 4);
+        });
+
+        updateSectorBadge(viewportProbeY, totalPathLen > 0 ? currentS / totalPathLen : 0);
+      }
+
+      if (!prefersReducedMotion && !document.hidden) {
+        trackRaf = requestAnimationFrame(animateDriftTrack);
+      }
+    };
+
+    driftCard.addEventListener('click', () => {
+      if (!stageSections.length) return;
+      const nextIdx = (activeSectorIdx + 1) % stageSections.length;
+      stageSections[nextIdx].scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
+
+    buildTrackGeometry();
+    window.addEventListener('resize', buildTrackGeometry);
+    window.addEventListener('load', buildTrackGeometry);
+
+    if (prefersReducedMotion) {
+      window.addEventListener('scroll', animateDriftTrack, { passive: true });
+      animateDriftTrack();
+    } else {
+      trackRaf = requestAnimationFrame(animateDriftTrack);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && trackRaf) {
+          cancelAnimationFrame(trackRaf);
+          trackRaf = 0;
+        } else if (!document.hidden && !trackRaf) {
+          trackRaf = requestAnimationFrame(animateDriftTrack);
+        }
+      });
+    }
+  }
+
+  // 15. AJAX Contact Form
   const contactForm = document.getElementById('contact-form');
   const feedbackEl = document.getElementById('contact-feedback');
   const submitBtn = document.getElementById('contact-submit-btn');

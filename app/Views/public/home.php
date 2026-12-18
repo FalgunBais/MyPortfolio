@@ -83,7 +83,44 @@ if ($credEnabled) {
         ];
     }
 }
+?>
 
+<div class="portfolio-track-stage" id="portfolio-track-stage">
+  <svg id="segment-track-svg" class="segment-track-svg" aria-hidden="true" fill="none">
+    <defs>
+      <linearGradient id="trackNeonGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff497d"/>
+        <stop offset="50%" stop-color="#ff985c"/>
+        <stop offset="100%" stop-color="#38e8ff"/>
+      </linearGradient>
+    </defs>
+    <path id="track-road-base" class="track-road-base" d=""/>
+    <path id="track-road-dashes" class="track-road-dashes" d=""/>
+    <path id="track-road-glow" class="track-road-glow" d="" stroke="url(#trackNeonGrad)"/>
+    <g id="track-waypoints"></g>
+  </svg>
+
+  <button type="button" id="drift-card-3d" class="drift-card-3d" aria-label="Jump to next portfolio section" title="Click to advance to next section">
+    <div class="drift-card-inner">
+      <div class="drift-card-trail" aria-hidden="true"></div>
+      <div class="drift-card-top">
+        <span class="drift-sector-code" id="drift-sector-code">00 // HOME</span>
+        <span class="drift-pct" id="drift-pct">0%</span>
+      </div>
+      <div class="drift-card-bottom">
+        <svg class="drift-coupe-svg" viewBox="0 0 46 18" fill="none" aria-hidden="true">
+          <path d="M2 13 L4 8 L13 7 L19 3 L31 3 L37 7.5 L44 9 L44 13 Z" fill="#08080c" stroke="#38e8ff" stroke-width="1.3"/>
+          <rect x="2" y="9" width="3" height="2" fill="#ff497d"/>
+          <rect x="41" y="9.5" width="3" height="2" fill="#fff1e6"/>
+          <circle cx="12" cy="14" r="2.6" fill="#08080c" stroke="#ff985c" stroke-width="1.2"/>
+          <circle cx="35" cy="14" r="2.6" fill="#08080c" stroke="#ff985c" stroke-width="1.2"/>
+        </svg>
+        <span class="drift-sector-name" id="drift-sector-name">HORIZON</span>
+      </div>
+    </div>
+  </button>
+
+<?php
 foreach ($sections as $sec):
     $key = (string) $sec['section_key'];
     if ((int) $sec['is_enabled'] !== 1) {
@@ -705,3 +742,4 @@ foreach ($sections as $sec):
     endswitch;
 endforeach;
 ?>
+</div>
