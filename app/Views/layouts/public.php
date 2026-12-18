@@ -149,11 +149,34 @@ foreach ($sections as $sec) {
 
   <?php if ($enablePreloader): ?>
     <div id="preloader" class="preloader" aria-hidden="true">
-      <div class="preloader-inner">
-        <span class="preloader-kicker">SUNSET HORIZON // INITIALIZING</span>
-        <span class="preloader-mark"><?= Helpers::e($profile['hero_display_name'] ?? ($siteSettings['logo_text'] ?? 'FALGUN BAIS')) ?></span>
-        <div class="preloader-bar"><span></span></div>
+      <div class="intro-stage">
+        <div class="intro-merge-flash" id="intro-merge-flash"></div>
+        <div class="intro-merge-ring" id="intro-merge-ring"></div>
+
+        <!-- 6 Converging Stars -->
+        <div class="intro-stars-ring" id="intro-stars-ring">
+          <?php for ($s = 0; $s < 6; $s++): ?>
+            <svg class="intro-star intro-star-<?= $s + 1 ?>" viewBox="0 0 32 32" fill="none">
+              <path d="M16 2 L19.8 11.2 L29.8 12 L22.2 18.5 L24.6 28.2 L16 23 L7.4 28.2 L9.8 18.5 L2.2 12 L12.2 11.2 Z" fill="currentColor"/>
+            </svg>
+          <?php endfor; ?>
+        </div>
+
+        <!-- Original FSB Crest Logo Revealed on Merge -->
+        <div class="fsb-emblem-wrap" id="fsb-emblem-wrap">
+          <div class="fsb-crest">
+            <span class="fsb-crest-letters">FSB</span>
+            <span class="fsb-crest-sheen"></span>
+          </div>
+          <span class="preloader-kicker">FALGUN SINGH BAIS // INTERACTIVE EDITION</span>
+          <div class="preloader-progress-row">
+            <div class="preloader-bar"><span id="preloader-bar-fill"></span></div>
+            <span class="preloader-status" id="preloader-status">LOADING 0%</span>
+          </div>
+        </div>
       </div>
+
+      <button type="button" id="skip-intro-btn" class="skip-intro-btn">SKIP INTRO &rarr;</button>
     </div>
   <?php endif; ?>
 

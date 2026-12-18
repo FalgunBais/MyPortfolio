@@ -11,14 +11,130 @@ document.addEventListener('DOMContentLoaded', () => {
   const animationsEnabled = document.documentElement.getAttribute('data-animations') !== '0' && !prefersReducedMotion;
   const parallaxEnabled = document.documentElement.getAttribute('data-parallax') !== '0' && !prefersReducedMotion && !isMobileViewport;
 
-  // 1. Cinematic Preloader Dismissal
+  // 1. 6-Star Merging FSB Opening Boot Sequence
   const preloader = document.getElementById('preloader');
+  let waitForIntro = false;
+  let heroRevealTween = null;
+  const triggerHeroReveal = () => {
+    if (heroRevealTween && heroRevealTween.paused()) {
+      heroRevealTween.play();
+    }
+  };
+
   if (preloader) {
-    const dismiss = () => preloader.classList.add('is-done');
-    if (prefersReducedMotion) {
+    let dismissed = false;
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      preloader.classList.add('is-done');
+      triggerHeroReveal();
+    };
+
+    const skipBtn = document.getElementById('skip-intro-btn');
+    if (skipBtn) {
+      skipBtn.addEventListener('click', dismiss);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!dismissed && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+        dismiss();
+      }
+    });
+
+    const isProjectDetail = window.location.pathname.includes('/project/');
+    if (prefersReducedMotion || isProjectDetail) {
       dismiss();
+    } else if (window.gsap) {
+      waitForIntro = true;
+      const stars = Array.from(document.querySelectorAll('.intro-star'));
+      const flash = document.getElementById('intro-merge-flash');
+      const ring = document.getElementById('intro-merge-ring');
+      const emblem = document.getElementById('fsb-emblem-wrap');
+      const barFill = document.getElementById('preloader-bar-fill');
+      const statusText = document.getElementById('preloader-status');
+
+      // Place the 6 stars on a wide circular orbit around center
+      const radius = isMobileViewport ? 115 : 155;
+      stars.forEach((star, idx) => {
+        const angle = ((idx / 6) * Math.PI * 2) - Math.PI / 2;
+        window.gsap.set(star, {
+          x: Math.cos(angle) * radius,
+          y: Math.sin(angle) * radius,
+          scale: 0.3,
+          rotation: -45,
+          opacity: 0,
+        });
+      });
+
+      const introTl = window.gsap.timeline({
+        onComplete: () => setTimeout(dismiss, 220),
+      });
+
+      // Step 1: 6 Stars ignite sequentially
+      introTl.to(stars, {
+        opacity: 1,
+        scale: 1.15,
+        rotation: 0,
+        duration: 0.36,
+        stagger: 0.06,
+        ease: 'back.out(2)',
+      });
+
+      // Step 2: 6 Stars spiral & merge into center
+      introTl.to(stars, {
+        x: 0,
+        y: 0,
+        scale: 0.25,
+        rotation: 180,
+        opacity: 0,
+        duration: 0.52,
+        ease: 'power3.in',
+      }, '+=0.1');
+
+      // Step 3: Neon merge flash + shockwave ring
+      if (flash) {
+        introTl.fromTo(
+          flash,
+          { scale: 0.5, opacity: 1 },
+          { scale: 12, opacity: 0, duration: 0.5, ease: 'power2.out' },
+          '-=0.14'
+        );
+      }
+      if (ring) {
+        introTl.fromTo(
+          ring,
+          { scale: 0.6, opacity: 0.95 },
+          { scale: 6.5, opacity: 0, duration: 0.6, ease: 'power2.out' },
+          '<'
+        );
+      }
+
+      // Step 4: Original FSB Crest stamps in & loading bar fills 0 -> 100%
+      if (emblem) {
+        introTl.fromTo(
+          emblem,
+          { scale: 1.38, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.8)' },
+          '-=0.45'
+        );
+      }
+
+      const progressObj = { val: 0 };
+      introTl.to(progressObj, {
+        val: 100,
+        duration: 0.95,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          const pct = Math.round(progressObj.val);
+          if (barFill) barFill.style.width = `${pct}%`;
+          if (statusText) statusText.textContent = pct < 100 ? `LOADING ${pct}%` : 'READY // ENTERING HORIZON';
+        },
+      }, '-=0.2');
+
+      // Safety fallback in case anything interrupts timeline
+      setTimeout(dismiss, 3600);
     } else {
-      setTimeout(dismiss, 420);
+      setTimeout(dismiss, 1400);
     }
   }
 
@@ -801,13 +917,14 @@ document.addEventListener('DOMContentLoaded', () => {
       gsap.registerPlugin(window.ScrollTrigger);
     }
 
-    // Hero entrance stagger
-    gsap.from('.hero-reveal', {
+    // Hero entrance stagger (waits for opening FSB intro or plays immediately on skip)
+    heroRevealTween = gsap.from('.hero-reveal', {
       y: 28,
       opacity: 0,
       duration: 0.82,
       stagger: 0.09,
       ease: 'power3.out',
+      paused: waitForIntro && !preloader?.classList.contains('is-done'),
       clearProps: 'transform,opacity',
     });
 
