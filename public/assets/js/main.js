@@ -240,6 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
       isPlaying = true;
+      window.__viceAudioState = { playing: true, ctx: audioCtx, vol: volPct };
       soundBtn.classList.add('is-playing');
       soundBtn.setAttribute('aria-pressed', 'true');
       soundBtn.setAttribute('title', `${station} (Playing)`);
@@ -256,9 +257,43 @@ document.addEventListener('DOMContentLoaded', () => {
         audioCtx = null;
       }
       isPlaying = false;
+      window.__viceAudioState = { playing: false, ctx: null, vol: volPct };
       soundBtn.classList.remove('is-playing');
       soundBtn.setAttribute('aria-pressed', 'false');
       soundBtn.setAttribute('title', `${station} (Muted)`);
+    };
+
+    window.__vicePlayDistantShot = () => {
+      const state = window.__viceAudioState;
+      if (!state || !state.playing) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = state.ctx || (Ctx ? new Ctx() : null);
+      if (!ctx) return;
+      if (!state.ctx) state.ctx = ctx;
+
+      const now = ctx.currentTime;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.14);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.032));
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(720, now);
+      filter.frequency.exponentialRampToValueAtTime(140, now + 0.13);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(Math.max(0.02, state.vol * 0.18), now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
     };
 
     soundBtn.addEventListener('click', () => {
@@ -270,7 +305,493 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 11. GSAP + ScrollTrigger Animations & Multi-Layer Parallax
+  // 11. Live Vice City Open-World Background Canvas (People, Cruisers, Chopper & Gunfire Flashes)
+  const liveCanvas = document.getElementById('vice-live-canvas');
+  if (liveCanvas) {
+    const ctx = liveCanvas.getContext('2d');
+    if (ctx) {
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let rafId = 0;
+      let lastTime = performance.now();
+
+      const resizeCanvas = () => {
+        const rect = liveCanvas.parentElement ? liveCanvas.parentElement.getBoundingClientRect() : liveCanvas.getBoundingClientRect();
+        width = Math.max(320, rect.width);
+        height = Math.max(320, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        liveCanvas.width = Math.floor(width * dpr);
+        liveCanvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      const rand = (min, max) => min + Math.random() * (max - min);
+      const pedCount = isMobileViewport ? 12 : 24;
+      const carCount = isMobileViewport ? 3 : 5;
+
+      // Pedestrians walking on the boardwalk
+      const people = Array.from({ length: pedCount }, (_, i) => {
+        const dir = i % 2 === 0 ? 1 : -1;
+        return {
+          x: rand(0, width),
+          laneOffset: rand(-10, 14),
+          scale: rand(0.76, 1.05),
+          baseSpeed: rand(16, 34),
+          dir,
+          phase: rand(0, Math.PI * 2),
+          panicTimer: 0,
+          duckTimer: 0,
+          isAgent: i < (isMobileViewport ? 2 : 3),
+          shootCooldown: rand(1.5, 4.2),
+        };
+      });
+
+      // Boulevard vehicles (coupes & patrol cruisers)
+      const vehicles = Array.from({ length: carCount }, (_, i) => {
+        const dir = i % 2 === 0 ? 1 : -1;
+        return {
+          x: rand(0, width),
+          dir,
+          speed: rand(75, 135),
+          isPatrol: i === 0 || i === 3,
+          w: rand(52, 68),
+          h: rand(15, 19),
+          laneOffset: dir > 0 ? 8 : -2,
+        };
+      });
+
+      // Distant patrol chopper
+      const chopper = {
+        x: width * 0.2,
+        y: height * 0.22,
+        dir: 1,
+        speed: 38,
+        scanAngle: 0.4,
+      };
+
+      const flashes = [];
+      const tracers = [];
+      const sparks = [];
+      const ripples = Array.from({ length: 18 }, () => ({
+        x: rand(0, width),
+        yOffset: rand(4, 24),
+        w: rand(22, 68),
+        speed: rand(8, 22),
+        color: Math.random() > 0.5 ? '#ff497d' : '#38e8ff',
+      }));
+
+      let burstQueue = [];
+      let burstTimer = 1.6;
+
+      const spawnGunshot = (originX, originY, dir) => {
+        const flashRadius = rand(18, 28);
+        flashes.push({
+          x: originX,
+          y: originY,
+          r: flashRadius,
+          life: 0.14,
+          maxLife: 0.14,
+          dir,
+        });
+
+        const targetX = originX + dir * rand(180, 420);
+        const targetY = originY + rand(-18, 12);
+        tracers.push({
+          x: originX,
+          y: originY,
+          vx: (targetX - originX) * 5.2,
+          vy: (targetY - originY) * 5.2,
+          life: 0.18,
+          maxLife: 0.18,
+        });
+
+        for (let s = 0; s < 8; s++) {
+          sparks.push({
+            x: originX,
+            y: originY,
+            vx: dir * rand(60, 210) + rand(-30, 30),
+            vy: rand(-95, 35),
+            life: rand(0.18, 0.36),
+            maxLife: 0.36,
+            color: s % 2 === 0 ? '#fff1e6' : '#ff985c',
+          });
+        }
+
+        // Nearby pedestrians react naturally (duck or sprint away)
+        people.forEach((p) => {
+          if (p.isAgent) return;
+          const dist = Math.abs(p.x - originX);
+          if (dist < 170) {
+            if (Math.random() < 0.35) {
+              p.duckTimer = rand(0.9, 1.7);
+            } else {
+              p.panicTimer = rand(1.4, 2.5);
+              p.dir = p.x >= originX ? 1 : -1;
+            }
+          }
+        });
+
+        if (window.__vicePlayDistantShot) {
+          window.__vicePlayDistantShot();
+        }
+      };
+
+      const drawPerson = (p, groundY) => {
+        const y = groundY + p.laneOffset;
+        const s = p.scale;
+        const duck = p.duckTimer > 0 ? 0.62 : 1;
+        const stride = Math.sin(p.phase) * 5.5 * s;
+        const armSwing = Math.cos(p.phase) * 4.5 * s;
+
+        ctx.save();
+        ctx.translate(p.x, y);
+        ctx.fillStyle = '#07060c';
+        ctx.strokeStyle = '#07060c';
+        ctx.lineCap = 'round';
+
+        // Subtle rim highlight from neon skyline
+        ctx.shadowColor = p.isAgent ? 'rgba(255, 73, 125, 0.45)' : 'rgba(56, 232, 255, 0.2)';
+        ctx.shadowBlur = p.isAgent ? 6 : 3;
+
+        const hipY = -12 * s * duck;
+        const shoulderY = -23 * s * duck;
+        const headY = -28 * s * duck;
+
+        // Legs
+        ctx.lineWidth = 2.6 * s;
+        ctx.beginPath();
+        ctx.moveTo(0, hipY);
+        ctx.lineTo(-stride, 0);
+        ctx.moveTo(0, hipY);
+        ctx.lineTo(stride, 0);
+        ctx.stroke();
+
+        // Torso
+        ctx.lineWidth = 3.4 * s;
+        ctx.beginPath();
+        ctx.moveTo(0, hipY);
+        ctx.lineTo(0, shoulderY);
+        ctx.stroke();
+
+        // Arms (agents aim forward when firing)
+        ctx.lineWidth = 2.1 * s;
+        ctx.beginPath();
+        ctx.moveTo(0, shoulderY + 2 * s);
+        if (p.isAgent) {
+          ctx.lineTo(p.dir * 12 * s, shoulderY + 1 * s);
+        } else {
+          ctx.lineTo(armSwing, hipY + 2 * s);
+          ctx.moveTo(0, shoulderY + 2 * s);
+          ctx.lineTo(-armSwing, hipY + 2 * s);
+        }
+        ctx.stroke();
+
+        // Head
+        ctx.beginPath();
+        ctx.arc(0, headY, 3.1 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawVehicle = (v, roadY, t) => {
+        const y = roadY + v.laneOffset;
+        ctx.save();
+        ctx.translate(v.x, y);
+        ctx.scale(v.dir, 1);
+
+        // Sleek low-slung Vice coupe silhouette
+        ctx.fillStyle = '#07060b';
+        ctx.beginPath();
+        ctx.moveTo(-v.w * 0.5, 0);
+        ctx.lineTo(-v.w * 0.48, -v.h * 0.55);
+        ctx.lineTo(-v.w * 0.24, -v.h * 0.62);
+        ctx.lineTo(-v.w * 0.08, -v.h);
+        ctx.lineTo(v.w * 0.2, -v.h);
+        ctx.lineTo(v.w * 0.36, -v.h * 0.58);
+        ctx.lineTo(v.w * 0.5, -v.h * 0.48);
+        ctx.lineTo(v.w * 0.5, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Headlight cone
+        const beam = ctx.createLinearGradient(v.w * 0.5, -4, v.w * 0.5 + 85, -4);
+        beam.addColorStop(0, 'rgba(56, 232, 255, 0.34)');
+        beam.addColorStop(1, 'rgba(56, 232, 255, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(v.w * 0.48, -v.h * 0.42);
+        ctx.lineTo(v.w * 0.5 + 85, -v.h * 0.85);
+        ctx.lineTo(v.w * 0.5 + 85, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Taillight glow
+        ctx.fillStyle = '#ff497d';
+        ctx.shadowColor = '#ff497d';
+        ctx.shadowBlur = 10;
+        ctx.fillRect(-v.w * 0.5, -v.h * 0.48, 4, 3);
+
+        // Headlight dot
+        ctx.fillStyle = '#fff1e6';
+        ctx.shadowColor = '#38e8ff';
+        ctx.fillRect(v.w * 0.47, -v.h * 0.46, 4, 3);
+
+        // Police cruiser pulsing rooftop lightbar
+        if (v.isPatrol) {
+          const pulse = Math.floor(t * 7) % 2 === 0;
+          const barColor = pulse ? '#ff497d' : '#38e8ff';
+          ctx.fillStyle = barColor;
+          ctx.shadowColor = barColor;
+          ctx.shadowBlur = 16;
+          ctx.fillRect(-3, -v.h - 3, 9, 3);
+        }
+
+        ctx.restore();
+      };
+
+      const drawChopper = (t) => {
+        ctx.save();
+        ctx.translate(chopper.x, chopper.y);
+
+        // Searchlight cone sweeping the skyline & boardwalk
+        const beamLen = height * 0.72;
+        const sway = Math.sin(t * 0.7) * 0.28;
+        ctx.save();
+        ctx.rotate(sway);
+        const cone = ctx.createLinearGradient(0, 6, 0, beamLen);
+        cone.addColorStop(0, 'rgba(56, 232, 255, 0.2)');
+        cone.addColorStop(0.6, 'rgba(56, 232, 255, 0.06)');
+        cone.addColorStop(1, 'rgba(56, 232, 255, 0)');
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(4 * chopper.dir, 6);
+        ctx.lineTo(-95, beamLen);
+        ctx.lineTo(95, beamLen);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Chopper fuselage silhouette
+        ctx.scale(chopper.dir, 1);
+        ctx.fillStyle = '#090712';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-32, -2, 20, 2.5);
+        ctx.fillRect(-34, -7, 3, 8);
+
+        // Main rotor blur
+        const rotorW = 26 + Math.sin(t * 38) * 14;
+        ctx.strokeStyle = 'rgba(255, 241, 230, 0.35)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-rotorW, -9);
+        ctx.lineTo(rotorW, -9);
+        ctx.stroke();
+
+        // Blinking strobe beacon
+        if (Math.sin(t * 5) > 0.35) {
+          ctx.fillStyle = '#ff497d';
+          ctx.shadowColor = '#ff497d';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(-32, -7, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      const renderScene = (now) => {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const t = now / 1000;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const horizonY = height * 0.85;
+        const roadY = height * 0.9;
+        const boardwalkY = height * 0.915;
+
+        // Water shimmer ripples below skyline
+        ripples.forEach((rp) => {
+          rp.x += rp.speed * dt;
+          if (rp.x > width + 80) rp.x = -80;
+          ctx.fillStyle = rp.color;
+          ctx.globalAlpha = 0.14;
+          ctx.fillRect(rp.x, horizonY + rp.yOffset, rp.w, 1.5);
+        });
+        ctx.globalAlpha = 1;
+
+        // Dark coastal promenade strip
+        ctx.fillStyle = 'rgba(8, 8, 12, 0.72)';
+        ctx.fillRect(0, roadY - 12, width, height - (roadY - 12));
+
+        // Helicopter patrol
+        chopper.x += chopper.dir * chopper.speed * dt;
+        if (chopper.x > width + 90) {
+          chopper.dir = -1;
+        } else if (chopper.x < -90) {
+          chopper.dir = 1;
+        }
+        chopper.y = height * 0.21 + Math.sin(t * 0.9) * 8;
+        drawChopper(t);
+
+        // Vehicles cruising along the boulevard
+        vehicles.forEach((v) => {
+          v.x += v.dir * v.speed * dt;
+          if (v.dir > 0 && v.x > width + 110) v.x = -110;
+          if (v.dir < 0 && v.x < -110) v.x = width + 110;
+          drawVehicle(v, roadY, t);
+        });
+
+        // Trigger stylized distant action bursts
+        if (animationsEnabled) {
+          burstTimer -= dt;
+          if (burstTimer <= 0) {
+            burstTimer = rand(2.6, 4.8);
+            const agents = people.filter((p) => p.isAgent);
+            const shooter = agents[Math.floor(Math.random() * agents.length)];
+            if (shooter && shooter.x > 60 && shooter.x < width - 60) {
+              const shots = Math.floor(rand(2, 5));
+              for (let k = 0; k < shots; k++) {
+                burstQueue.push({
+                  delay: k * rand(0.11, 0.18),
+                  shooter,
+                });
+              }
+            }
+          }
+
+          for (let i = burstQueue.length - 1; i >= 0; i--) {
+            burstQueue[i].delay -= dt;
+            if (burstQueue[i].delay <= 0) {
+              const sh = burstQueue[i].shooter;
+              const muzzleX = sh.x + sh.dir * 13 * sh.scale;
+              const muzzleY = boardwalkY + sh.laneOffset - 21 * sh.scale;
+              spawnGunshot(muzzleX, muzzleY, sh.dir);
+              burstQueue.splice(i, 1);
+            }
+          }
+        }
+
+        // Update & draw pedestrians
+        people.forEach((p) => {
+          if (p.duckTimer > 0) p.duckTimer = Math.max(0, p.duckTimer - dt);
+          if (p.panicTimer > 0) p.panicTimer = Math.max(0, p.panicTimer - dt);
+
+          const speedMult = p.duckTimer > 0 ? 0.15 : (p.panicTimer > 0 ? 2.4 : 1);
+          p.x += p.dir * p.baseSpeed * speedMult * dt;
+          p.phase += dt * (p.panicTimer > 0 ? 11 : 5.2);
+
+          if (p.x > width + 30) p.x = -30;
+          if (p.x < -30) p.x = width + 30;
+
+          drawPerson(p, boardwalkY);
+        });
+
+        // Draw tracer streaks
+        for (let i = tracers.length - 1; i >= 0; i--) {
+          const tr = tracers[i];
+          const nx = tr.x + tr.vx * dt;
+          const ny = tr.y + tr.vy * dt;
+          const alpha = tr.life / tr.maxLife;
+
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 198, 120, ${alpha})`;
+          ctx.shadowColor = '#ff497d';
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(tr.x, tr.y);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+          ctx.restore();
+
+          tr.x = nx;
+          tr.y = ny;
+          tr.life -= dt;
+          if (tr.life <= 0) tracers.splice(i, 1);
+        }
+
+        // Draw muzzle flashes
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const fl = flashes[i];
+          const alpha = fl.life / fl.maxLife;
+          ctx.save();
+          ctx.translate(fl.x, fl.y);
+
+          const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, fl.r * 1.4);
+          grad.addColorStop(0, `rgba(255, 241, 230, ${alpha})`);
+          grad.addColorStop(0.35, `rgba(255, 152, 92, ${alpha * 0.9})`);
+          grad.addColorStop(0.7, `rgba(255, 73, 125, ${alpha * 0.55})`);
+          grad.addColorStop(1, 'rgba(255, 73, 125, 0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, fl.r * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Sharp muzzle spikes
+          ctx.strokeStyle = `rgba(255, 241, 230, ${alpha})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(fl.dir * fl.r * 1.25, 0);
+          ctx.moveTo(0, -fl.r * 0.45);
+          ctx.lineTo(0, fl.r * 0.45);
+          ctx.stroke();
+
+          ctx.restore();
+
+          fl.life -= dt;
+          if (fl.life <= 0) flashes.splice(i, 1);
+        }
+
+        // Draw spark particles
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 260 * dt;
+          sp.life -= dt;
+
+          const alpha = Math.max(0, sp.life / sp.maxLife);
+          ctx.fillStyle = sp.color;
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(sp.x, sp.y, 2, 2);
+          ctx.globalAlpha = 1;
+
+          if (sp.life <= 0) sparks.splice(i, 1);
+        }
+
+        if (animationsEnabled && !document.hidden) {
+          rafId = requestAnimationFrame(renderScene);
+        }
+      };
+
+      if (animationsEnabled) {
+        rafId = requestAnimationFrame(renderScene);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden && rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          } else if (!document.hidden && !rafId) {
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(renderScene);
+          }
+        });
+      } else {
+        // Render one calm static frame when reduced-motion is preferred
+        renderScene(performance.now());
+      }
+    }
+  }
+
+  // 12. GSAP + ScrollTrigger Animations & Multi-Layer Parallax
   if (animationsEnabled && window.gsap) {
     const gsap = window.gsap;
     if (window.ScrollTrigger) {

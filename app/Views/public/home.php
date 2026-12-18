@@ -140,6 +140,9 @@ foreach ($sections as $sec):
         <rect x="0" y="390" width="1600" height="1" fill="#38e8ff" opacity="0.3"/>
       </svg>
 
+      <!-- Live Open-World Animated Scene (Characters, Cruisers, Chopper & Gunfire Flashes) -->
+      <canvas id="vice-live-canvas" class="vice-live-canvas" aria-hidden="true"></canvas>
+
       <!-- Palm Tree Silhouettes (Left & Right Foreground Parallax) -->
       <svg class="vice-palms vice-palms-left parallax-layer" data-parallax-speed="0.38" viewBox="0 0 420 520" fill="none">
         <path d="M88 520 Q118 350 156 196 L170 198 Q138 354 118 520 Z" fill="#08080c"/>
