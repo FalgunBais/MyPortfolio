@@ -1705,6 +1705,69 @@ document.addEventListener('DOMContentLoaded', () => {
     let vhsOverlayEl = null;
     let vhsHudEl = null;
     let bgShots = 0;
+    let cashBalance = 0;
+    let cashHudEl = null;
+
+    const triggerInstantMoney = (increment = 500000, codeName = 'RAUL') => {
+      const startBal = cashBalance;
+      cashBalance += increment;
+
+      if (!cashHudEl) {
+        cashHudEl = document.createElement('div');
+        cashHudEl.id = 'vice-money-hud';
+        cashHudEl.className = 'vice-money-hud';
+        cashHudEl.setAttribute('role', 'status');
+        cashHudEl.innerHTML = `
+          <div class="vice-money-top">
+            <span class="vice-money-tag">VICE BANK // INSTANT CASH</span>
+            <button type="button" class="vice-money-close" aria-label="Close cash counter">&times;</button>
+          </div>
+          <span class="vice-money-amount" id="vice-money-amount">$0</span>
+          <span class="vice-money-delta" id="vice-money-delta">+$${increment.toLocaleString('en-US')}</span>
+        `;
+        document.body.appendChild(cashHudEl);
+        cashHudEl.querySelector('.vice-money-close')?.addEventListener('click', () => {
+          cashHudEl?.remove();
+          cashHudEl = null;
+        });
+      }
+
+      const amountEl = cashHudEl.querySelector('#vice-money-amount');
+      const deltaEl = cashHudEl.querySelector('#vice-money-delta');
+      if (deltaEl) {
+        deltaEl.textContent = `+$${increment.toLocaleString('en-US')} (${codeName})`;
+      }
+
+      if (window.gsap && amountEl && !prefersReducedMotion) {
+        const counter = { val: startBal };
+        window.gsap.to(counter, {
+          val: cashBalance,
+          duration: 0.75,
+          ease: 'power2.out',
+          onUpdate: () => {
+            amountEl.textContent = '$' + Math.round(counter.val).toLocaleString('en-US');
+          },
+        });
+      } else if (amountEl) {
+        amountEl.textContent = '$' + cashBalance.toLocaleString('en-US');
+      }
+
+      showCheatToast(`CHEAT ACTIVATED // ${codeName}`, `INSTANT MONEY +$${increment.toLocaleString('en-US')}`);
+
+      if (!prefersReducedMotion) {
+        const billCount = isMobileViewport ? 10 : 20;
+        for (let i = 0; i < billCount; i++) {
+          const bill = document.createElement('span');
+          bill.className = 'cash-bill-drop';
+          bill.textContent = '$';
+          bill.style.left = `${4 + Math.random() * 92}vw`;
+          bill.style.animationDelay = `${Math.random() * 0.45}s`;
+          bill.style.animationDuration = `${1.4 + Math.random() * 0.9}s`;
+          document.body.appendChild(bill);
+          setTimeout(() => { bill.remove(); }, 2500);
+        }
+      }
+    };
 
     const showCheatToast = (title, body) => {
       const existing = document.getElementById('vice-cheat-toast');
@@ -1827,9 +1890,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (keyBuffer.endsWith('vice')) {
           keyBuffer = '';
           enableOverdrive();
+        } else if (keyBuffer.endsWith('raul')) {
+          keyBuffer = '';
+          triggerInstantMoney(500000, 'RAUL');
         } else if (keyBuffer.endsWith('hesoyam')) {
           keyBuffer = '';
-          showCheatToast('CHEAT ACTIVATED // HESOYAM', '+100% COFFEE · +100% FOCUS · +$250,000');
+          triggerInstantMoney(250000, 'HESOYAM');
           if (window.__viceTriggerSkylineFireworks) window.__viceTriggerSkylineFireworks();
         } else if (keyBuffer.endsWith('vhs') || keyBuffer.endsWith('retro')) {
           keyBuffer = '';
@@ -1916,7 +1982,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Developer Console Secret Hint
     if (typeof console !== 'undefined' && console.log) {
       console.log(
-        '%c FSB // VICE PORTFOLIO ENGINE %c Try typing: vice | hesoyam | vhs | respect — or ↑↑↓↓ — or fire the G17 on empty space!',
+        '%c FSB // VICE PORTFOLIO ENGINE %c Try typing: vice | raul | hesoyam | vhs | respect — or ↑↑↓↓ — or fire the G17 on empty space!',
         'background: linear-gradient(90deg, #ff497d, #ff985c); color: #08080c; font-weight: bold; padding: 4px 8px; border-radius: 4px;',
         'color: #38e8ff; font-family: monospace; padding: 4px;'
       );
