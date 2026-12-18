@@ -141,6 +141,7 @@ foreach ($sections as $sec) {
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
 
   <?php if ($enableFilmGrain): ?>
     <div class="film-grain" aria-hidden="true"></div>

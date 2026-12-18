@@ -791,44 +791,238 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 12. GSAP + ScrollTrigger Animations & Multi-Layer Parallax
+  // 12. GSAP + ScrollTrigger Scroll Animations, Scrubbed Parallax & Timeline Choreography
   if (animationsEnabled && window.gsap) {
     const gsap = window.gsap;
     if (window.ScrollTrigger) {
       gsap.registerPlugin(window.ScrollTrigger);
     }
 
+    // Hero entrance stagger
     gsap.from('.hero-reveal', {
-      y: 26,
+      y: 28,
       opacity: 0,
-      duration: 0.78,
+      duration: 0.82,
       stagger: 0.09,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
     });
 
-    if (parallaxEnabled && window.ScrollTrigger) {
-      document.querySelectorAll('.parallax-layer').forEach((layer) => {
-        const speed = parseFloat(layer.getAttribute('data-parallax-speed') || '0.2');
-        gsap.to(layer, {
-          yPercent: speed * 42,
+    if (window.ScrollTrigger) {
+      // Top scroll progress bar
+      const scrollProgress = document.getElementById('scroll-progress');
+      if (scrollProgress) {
+        gsap.to(scrollProgress, {
+          scaleX: 1,
           ease: 'none',
           scrollTrigger: {
-            trigger: '#hero',
+            trigger: document.documentElement,
             start: 'top top',
-            end: 'bottom top',
-            scrub: true,
+            end: 'bottom bottom',
+            scrub: 0.15,
           },
         });
-      });
-    }
+      }
 
-    if (window.ScrollTrigger) {
-      gsap.utils.toArray('.gs-reveal').forEach((el) => {
-        gsap.from(el, {
-          y: 28,
+      // Multi-layer Hero parallax & subtle foreground drift on scroll
+      if (parallaxEnabled) {
+        document.querySelectorAll('.parallax-layer').forEach((layer) => {
+          const speed = parseFloat(layer.getAttribute('data-parallax-speed') || '0.2');
+          gsap.to(layer, {
+            yPercent: speed * 44,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        });
+
+        const heroForeground = document.querySelector('.hero-foreground');
+        if (heroForeground) {
+          gsap.to(heroForeground, {
+            y: -48,
+            opacity: 0.2,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        }
+      }
+
+      // Section headers staggered reveal
+      gsap.utils.toArray('.section-header, .section-header-row').forEach((hdr) => {
+        const kicker = hdr.querySelector('.section-kicker');
+        const title = hdr.querySelector('.section-display-title');
+        const sub = hdr.querySelector('.section-subtitle');
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: hdr,
+            start: 'top 86%',
+            once: true,
+          },
+        });
+        if (kicker) {
+          tl.from(kicker, { x: -20, opacity: 0, duration: 0.45, ease: 'power2.out', clearProps: 'transform,opacity' });
+        }
+        if (title) {
+          tl.from(title, { y: 32, opacity: 0, duration: 0.62, ease: 'power3.out', clearProps: 'transform,opacity' }, '-=0.25');
+        }
+        if (sub) {
+          tl.from(sub, { y: 18, opacity: 0, duration: 0.5, ease: 'power2.out', clearProps: 'transform,opacity' }, '-=0.35');
+        }
+      });
+
+      // Character Profile portrait slide + dossier cards
+      const portraitCard = document.querySelector('.dossier-portrait-card');
+      if (portraitCard) {
+        gsap.from(portraitCard, {
+          x: isMobileViewport ? 0 : -28,
+          y: isMobileViewport ? 24 : 0,
           opacity: 0,
-          duration: 0.68,
+          duration: 0.72,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: portraitCard,
+            start: 'top 86%',
+            once: true,
+          },
+        });
+      }
+
+      // Skill Tree cards + animated proficiency bars on scroll
+      gsap.utils.toArray('.skill-branch-card').forEach((card, idx) => {
+        gsap.from(card, {
+          y: 30,
+          opacity: 0,
+          duration: 0.62,
+          delay: (idx % 2) * 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+
+        const bars = card.querySelectorAll('.skill-bar-fill');
+        if (bars.length) {
+          gsap.from(bars, {
+            scaleX: 0,
+            duration: 0.85,
+            stagger: 0.07,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 84%',
+              once: true,
+            },
+          });
+        }
+      });
+
+      // Mission Portfolio cards staggered entrance
+      const missionCards = gsap.utils.toArray('#projects-grid .mission-card');
+      if (missionCards.length) {
+        missionCards.forEach((card, idx) => {
+          gsap.from(card, {
+            y: 38,
+            scale: 0.97,
+            opacity: 0,
+            duration: 0.68,
+            delay: (idx % 2) * 0.08,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 89%',
+              once: true,
+            },
+          });
+        });
+      }
+
+      // Career Timeline vertical spine draw & milestone entries
+      const timelineWrap = document.getElementById('career-timeline');
+      const timelineSpine = document.querySelector('.timeline-spine');
+      if (timelineWrap && timelineSpine) {
+        gsap.fromTo(
+          timelineSpine,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: timelineWrap,
+              start: 'top 82%',
+              end: 'bottom 75%',
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+
+      gsap.utils.toArray('.timeline-entry').forEach((entry) => {
+        const node = entry.querySelector('.timeline-node');
+        const card = entry.querySelector('.timeline-card');
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: entry,
+            start: 'top 86%',
+            once: true,
+          },
+        });
+        if (node) {
+          tl.from(node, { scale: 0, opacity: 0, duration: 0.35, ease: 'back.out(2)', clearProps: 'transform,opacity' });
+        }
+        if (card) {
+          tl.from(card, { x: 26, opacity: 0, duration: 0.58, ease: 'power2.out', clearProps: 'transform,opacity' }, '-=0.2');
+        }
+      });
+
+      // Contact night skyline gentle scroll parallax
+      const contactCity = document.querySelector('.contact-city-svg, .contact-bg-img');
+      if (contactCity && parallaxEnabled) {
+        gsap.fromTo(
+          contactCity,
+          { yPercent: -6 },
+          {
+            yPercent: 6,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#contact',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        );
+      }
+
+      // Generic fallback reveals for remaining .gs-reveal panels
+      gsap.utils.toArray('.gs-reveal').forEach((el) => {
+        if (
+          el.classList.contains('section-header') ||
+          el.classList.contains('section-header-row') ||
+          el.classList.contains('dossier-portrait-card') ||
+          el.classList.contains('skill-branch-card') ||
+          el.classList.contains('timeline-entry')
+        ) {
+          return;
+        }
+        gsap.from(el, {
+          y: 26,
+          opacity: 0,
+          duration: 0.65,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
@@ -839,6 +1033,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
     }
+  }
+
+  // 13. Tactile Mouse-Tracked Spotlight Glow on Desktop Panels
+  if (!isMobileViewport && !prefersReducedMotion) {
+    document.querySelectorAll('.vice-panel').forEach((panel) => {
+      panel.addEventListener('pointermove', (e) => {
+        const rect = panel.getBoundingClientRect();
+        panel.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        panel.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
   }
 
   // 12. AJAX Contact Form
