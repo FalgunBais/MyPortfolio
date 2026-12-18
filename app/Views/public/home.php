@@ -186,6 +186,62 @@ if ($credEnabled) {
     </div>
   </button>
 
+  <!-- Vice Police Interceptor (Chases Main Car when 'vice' Overdrive is Active) -->
+  <div id="chase-cop-car-3d" class="chase-cop-car-3d" aria-hidden="true">
+    <div class="chase-cop-inner">
+      <div class="cop-siren-halo" aria-hidden="true"></div>
+      <svg class="realistic-car-svg" viewBox="0 0 120 60" fill="none">
+        <defs>
+          <linearGradient id="copHeadlightBeam" x1="94" y1="30" x2="120" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e8f9ff" stop-opacity="0.72"/>
+            <stop offset="60%" stop-color="#38e8ff" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#38e8ff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Headlight Beams -->
+        <path d="M93 17 L120 7 L120 26 L93 23 Z" fill="url(#copHeadlightBeam)"/>
+        <path d="M93 37 L120 34 L120 53 L93 43 Z" fill="url(#copHeadlightBeam)"/>
+
+        <!-- Ground Drop Shadow -->
+        <ellipse cx="56" cy="32" rx="40" ry="16" fill="#040308" opacity="0.75"/>
+
+        <!-- Rear Wheels -->
+        <rect x="27" y="10" width="14" height="5" rx="1.8" fill="#0a0a0e" stroke="#2c2c38" stroke-width="0.8"/>
+        <rect x="27" y="45" width="14" height="5" rx="1.8" fill="#0a0a0e" stroke="#2c2c38" stroke-width="0.8"/>
+
+        <!-- Articulated Front Wheels -->
+        <g id="cop-wheel-fl" transform="translate(76 12.5)">
+          <rect x="-7" y="-2.5" width="14" height="5" rx="1.8" fill="#0a0a0e" stroke="#3a3a48" stroke-width="0.8"/>
+        </g>
+        <g id="cop-wheel-fr" transform="translate(76 47.5)">
+          <rect x="-7" y="-2.5" width="14" height="5" rx="1.8" fill="#0a0a0e" stroke="#3a3a48" stroke-width="0.8"/>
+        </g>
+
+        <!-- Front Push-Bar Bullbar -->
+        <path d="M94 21 H98.5 V39 H94" stroke="#9ca3af" stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- Interceptor Chassis (Black Hood/Trunk + White Doors) -->
+        <path d="M18 15 C22 12.5, 34 12, 46 12.5 L68 12.5 C78 12.5, 88 14, 94 18.5 C96.5 22, 97 38, 94 41.5 C88 46, 78 47.5, 68 47.5 L46 47.5 C34 48, 22 47.5, 18 45 C16.5 39, 16.5 21, 18 15 Z" fill="#0f111a" stroke="#232838" stroke-width="1"/>
+        <!-- White Cruiser Doors & Roof -->
+        <rect x="34" y="13" width="32" height="34" rx="4" fill="#eef2f7"/>
+        <rect x="37" y="19" width="24" height="22" rx="3" fill="#0c0e17"/>
+        <rect x="40" y="21" width="17" height="18" rx="3" fill="#f1f5f9"/>
+
+        <!-- Roof Police Lightbar (Red/Pink & Cyan Flashing) -->
+        <rect x="47.5" y="17.5" width="4.5" height="12" rx="1.2" class="cop-light-red"/>
+        <rect x="47.5" y="30.5" width="4.5" height="12" rx="1.2" class="cop-light-blue"/>
+        <rect x="47.5" y="28.5" width="4.5" height="3" fill="#1e293b"/>
+
+        <!-- Headlights & Taillights -->
+        <rect x="92.5" y="17" width="3" height="5.5" rx="1.2" fill="#e8f9ff"/>
+        <rect x="92.5" y="37.5" width="3" height="5.5" rx="1.2" fill="#e8f9ff"/>
+        <rect x="16.8" y="16.5" width="2.2" height="7" rx="1" fill="#ff2e63"/>
+        <rect x="16.8" y="36.5" width="2.2" height="7" rx="1" fill="#ff2e63"/>
+      </svg>
+    </div>
+  </div>
+
 <?php
 foreach ($sections as $sec):
     $key = (string) $sec['section_key'];

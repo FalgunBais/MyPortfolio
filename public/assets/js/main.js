@@ -1204,6 +1204,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const wheelFL = document.getElementById('car-wheel-fl');
   const wheelFR = document.getElementById('car-wheel-fr');
   const brakeGlow = document.getElementById('car-brake-glow');
+  const copCar = document.getElementById('chase-cop-car-3d');
+  const copCarInner = copCar ? copCar.querySelector('.chase-cop-inner') : null;
+  const copWheelFL = document.getElementById('cop-wheel-fl');
+  const copWheelFR = document.getElementById('cop-wheel-fr');
 
   if (trackStage && trackSvg && roadBase && roadDashes && roadGlow && driftCar && driftCarInner) {
     let stageSections = [];
@@ -1212,6 +1216,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentS = 0;
     let targetS = 0;
     let smoothHeading = 90;
+    let copS = 0;
+    let copSmoothHeading = 90;
+    let lastCopSkidS = -100;
     let lastSkidS = -100;
     let activeSectorIdx = 0;
     let trackRaf = 0;
@@ -1397,6 +1404,64 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         roadGlow.style.strokeDashoffset = `${Math.max(0, totalPathLen - currentS)}`;
+
+        // Police Interceptor pursuit physics when Six-Star Overdrive is active
+        if (copCar && copCarInner) {
+          const isChasing = document.body.classList.contains('is-overdrive-mode');
+          copCar.classList.toggle('is-chasing', isChasing);
+
+          if (isChasing) {
+            const desiredCopS = currentS - 115;
+            const copDiff = desiredCopS - copS;
+            copS += prefersReducedMotion ? copDiff : copDiff * 0.085;
+
+            const clampedCopS = Math.max(0, Math.min(totalPathLen, copS));
+            const copPt = roadGlow.getPointAtLength(clampedCopS);
+            const copAhead = roadGlow.getPointAtLength(Math.min(totalPathLen, clampedCopS + 10));
+            const copBehind = roadGlow.getPointAtLength(Math.max(0, clampedCopS - 10));
+            const copFarAhead = roadGlow.getPointAtLength(Math.min(totalPathLen, clampedCopS + 32));
+            const copFarBehind = roadGlow.getPointAtLength(Math.max(0, clampedCopS - 32));
+
+            const copDx = copAhead.x - copBehind.x;
+            const copDy = copAhead.y - copBehind.y;
+            const copRawHeading = (Math.atan2(copDy, copDx) * 180) / Math.PI;
+            copSmoothHeading = unwrapAngle(copSmoothHeading, copRawHeading);
+
+            let cPosX = copPt.x;
+            let cPosY = copPt.y;
+            if (copS < 0) {
+              const rad = (copSmoothHeading * Math.PI) / 180;
+              cPosX += Math.cos(rad) * copS;
+              cPosY += Math.sin(rad) * copS;
+            }
+
+            const ch1 = Math.atan2(copPt.y - copFarBehind.y, copPt.x - copFarBehind.x);
+            const ch2 = Math.atan2(copFarAhead.y - copPt.y, copFarAhead.x - copPt.x);
+            let copCurve = ch2 - ch1;
+            while (copCurve > Math.PI) copCurve -= Math.PI * 2;
+            while (copCurve < -Math.PI) copCurve += Math.PI * 2;
+
+            const copSlip = Math.max(-28, Math.min(28, copCurve * 38));
+            const copSteer = Math.max(-26, Math.min(26, -copSlip * 0.9));
+            const copRoll = Math.max(-16, Math.min(16, copCurve * 20));
+            const copPitch = -Math.max(-1, Math.min(1, copDiff / 45)) * 10;
+
+            const cw = copCar.offsetWidth || 108;
+            const ch = copCar.offsetHeight || 54;
+            copCar.style.transform = `translate3d(${(cPosX - cw * 0.5).toFixed(1)}px, ${(cPosY - ch * 0.5).toFixed(1)}px, 0)`;
+            copCarInner.style.transform = `rotateX(${copRoll.toFixed(1)}deg) rotateY(${copPitch.toFixed(1)}deg) rotateZ(${(copSmoothHeading + copSlip).toFixed(1)}deg)`;
+
+            if (copWheelFL) copWheelFL.setAttribute('transform', `translate(76 12.5) rotate(${copSteer.toFixed(1)})`);
+            if (copWheelFR) copWheelFR.setAttribute('transform', `translate(76 47.5) rotate(${copSteer.toFixed(1)})`);
+
+            if (!prefersReducedMotion && copS >= 0 && Math.abs(copSlip) > 10 && Math.abs(copS - lastCopSkidS) > 14) {
+              lastCopSkidS = copS;
+              dropTireSkid(copPt, ((copSmoothHeading + copSlip) * Math.PI) / 180, 10);
+            }
+          } else {
+            copS = currentS - 220;
+          }
+        }
 
         waypointYs.forEach((wp) => {
           wp.el.classList.toggle('is-reached', pt.y >= wp.y - 4);
