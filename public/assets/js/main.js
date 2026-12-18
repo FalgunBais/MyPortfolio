@@ -1242,6 +1242,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const copCarInner = copCar ? copCar.querySelector('.chase-cop-inner') : null;
   const copWheelFL = document.getElementById('cop-wheel-fl');
   const copWheelFR = document.getElementById('cop-wheel-fr');
+  const horseLegs = [
+    { el: document.getElementById('horse-leg-fl'), x: 74, y: 18.5, phase: 0 },
+    { el: document.getElementById('horse-leg-fr'), x: 74, y: 41.5, phase: 1.55 },
+    { el: document.getElementById('horse-leg-bl'), x: 34, y: 19, phase: 3.1 },
+    { el: document.getElementById('horse-leg-br'), x: 34, y: 41, phase: 4.65 },
+  ];
+  const horseTail = document.getElementById('horse-tail');
+  const posseLegs = [
+    { el: document.getElementById('posse-leg-fl'), x: 74, y: 18.5, phase: 0.8 },
+    { el: document.getElementById('posse-leg-fr'), x: 74, y: 41.5, phase: 2.35 },
+    { el: document.getElementById('posse-leg-bl'), x: 34, y: 19, phase: 3.9 },
+    { el: document.getElementById('posse-leg-br'), x: 34, y: 41, phase: 5.45 },
+  ];
+
+  const animateGallopLegs = (legs, cycle, amp) => {
+    legs.forEach((leg) => {
+      if (!leg.el) return;
+      const dx = Math.sin(cycle + leg.phase) * amp;
+      leg.el.setAttribute('transform', `translate(${(leg.x + dx).toFixed(1)} ${leg.y})`);
+    });
+  };
 
   if (trackStage && trackSvg && roadBase && roadDashes && roadGlow && driftCar && driftCarInner) {
     let stageSections = [];
@@ -1412,13 +1433,19 @@ document.addEventListener('DOMContentLoaded', () => {
         while (curveDelta > Math.PI) curveDelta -= Math.PI * 2;
         while (curveDelta < -Math.PI) curveDelta += Math.PI * 2;
 
+        const isArthur = document.body.classList.contains('is-arthur-mode');
         const speedFactor = Math.max(-1, Math.min(1, diff / 40));
         const absSpeed = Math.min(1, Math.abs(diff) / 28);
-        const driftSlip = Math.max(-28, Math.min(28, curveDelta * 36 * (0.45 + absSpeed * 0.85)));
+        const driftSlip = isArthur
+          ? Math.max(-14, Math.min(14, curveDelta * 18))
+          : Math.max(-28, Math.min(28, curveDelta * 36 * (0.45 + absSpeed * 0.85)));
         const steerAngle = Math.max(-26, Math.min(26, -driftSlip * 0.9));
 
         const rollX = Math.max(-16, Math.min(16, curveDelta * 18));
-        const pitchY = -speedFactor * 10;
+        const gallopBob = isArthur && absSpeed > 0.04 && !prefersReducedMotion
+          ? Math.sin(nowSec * 16) * (4.5 * absSpeed)
+          : 0;
+        const pitchY = isArthur ? (-speedFactor * 6 + gallopBob) : (-speedFactor * 10);
 
         const carW = driftCar.offsetWidth || 112;
         const carH = driftCar.offsetHeight || 56;
@@ -1428,16 +1455,26 @@ document.addEventListener('DOMContentLoaded', () => {
         driftCar.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
         driftCarInner.style.transform = `rotateX(${rollX.toFixed(1)}deg) rotateY(${pitchY.toFixed(1)}deg) rotateZ(${(smoothHeading + driftSlip).toFixed(1)}deg)`;
 
-        if (wheelFL) wheelFL.setAttribute('transform', `translate(76 12.5) rotate(${steerAngle.toFixed(1)})`);
-        if (wheelFR) wheelFR.setAttribute('transform', `translate(76 47.5) rotate(${steerAngle.toFixed(1)})`);
-        if (brakeGlow) {
-          const isCornering = Math.abs(driftSlip) > 6 || Math.abs(diff) > 10;
-          brakeGlow.setAttribute('opacity', isCornering ? '0.9' : '0.32');
+        if (isArthur) {
+          const strideAmp = prefersReducedMotion ? 0 : (0.6 + absSpeed * 7.2);
+          animateGallopLegs(horseLegs, nowSec * (4 + absSpeed * 12), strideAmp);
+          if (horseTail && !prefersReducedMotion) {
+            const tailSway = Math.sin(nowSec * (3.5 + absSpeed * 9)) * (2 + absSpeed * 5.5);
+            horseTail.setAttribute('transform', `rotate(${tailSway.toFixed(1)} 27 30)`);
+          }
+        } else {
+          if (wheelFL) wheelFL.setAttribute('transform', `translate(76 12.5) rotate(${steerAngle.toFixed(1)})`);
+          if (wheelFR) wheelFR.setAttribute('transform', `translate(76 47.5) rotate(${steerAngle.toFixed(1)})`);
+          if (brakeGlow) {
+            const isCornering = Math.abs(driftSlip) > 6 || Math.abs(diff) > 10;
+            brakeGlow.setAttribute('opacity', isCornering ? '0.9' : '0.32');
+          }
         }
 
-        if (!prefersReducedMotion && Math.abs(driftSlip) > 9 && Math.abs(currentS - lastSkidS) > 12) {
+        const trackThreshold = isArthur ? 4 : 9;
+        if (!prefersReducedMotion && (Math.abs(driftSlip) > trackThreshold || (isArthur && absSpeed > 0.35)) && Math.abs(currentS - lastSkidS) > 12) {
           lastSkidS = currentS;
-          dropTireSkid(pt, ((smoothHeading + driftSlip) * Math.PI) / 180, 11);
+          dropTireSkid(pt, ((smoothHeading + driftSlip) * Math.PI) / 180, isArthur ? 7 : 11);
         }
 
         roadGlow.style.strokeDashoffset = `${Math.max(0, totalPathLen - currentS)}`;
@@ -1486,12 +1523,17 @@ document.addEventListener('DOMContentLoaded', () => {
             copCar.style.transform = `translate3d(${(cPosX - cw * 0.5).toFixed(1)}px, ${(cPosY - ch * 0.5).toFixed(1)}px, 0)`;
             copCarInner.style.transform = `rotateX(${copRoll.toFixed(1)}deg) rotateY(${copPitch.toFixed(1)}deg) rotateZ(${(copSmoothHeading + copSlip).toFixed(1)}deg)`;
 
-            if (copWheelFL) copWheelFL.setAttribute('transform', `translate(76 12.5) rotate(${copSteer.toFixed(1)})`);
-            if (copWheelFR) copWheelFR.setAttribute('transform', `translate(76 47.5) rotate(${copSteer.toFixed(1)})`);
+            if (isArthur) {
+              const posseAmp = prefersReducedMotion ? 0 : (1.2 + Math.min(1, Math.abs(copDiff) / 28) * 6.5);
+              animateGallopLegs(posseLegs, nowSec * 14, posseAmp);
+            } else {
+              if (copWheelFL) copWheelFL.setAttribute('transform', `translate(76 12.5) rotate(${copSteer.toFixed(1)})`);
+              if (copWheelFR) copWheelFR.setAttribute('transform', `translate(76 47.5) rotate(${copSteer.toFixed(1)})`);
+            }
 
             if (!prefersReducedMotion && copS >= 0 && Math.abs(copSlip) > 10 && Math.abs(copS - lastCopSkidS) > 14) {
               lastCopSkidS = copS;
-              dropTireSkid(copPt, ((copSmoothHeading + copSlip) * Math.PI) / 180, 10);
+              dropTireSkid(copPt, ((copSmoothHeading + copSlip) * Math.PI) / 180, isArthur ? 7 : 10);
             }
           } else {
             copS = Math.max(0, currentS - 240);
@@ -1918,6 +1960,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const kickerEl = document.querySelector('#preloader .preloader-kicker');
       if (kickerEl) kickerEl.textContent = 'FALGUN SINGH BAIS // INTERACTIVE EDITION';
+      const mountBtn = document.getElementById('drift-car-3d');
+      if (mountBtn) {
+        mountBtn.setAttribute('aria-label', 'Drive to next portfolio section');
+        mountBtn.setAttribute('title', 'Click to drive to next section');
+      }
       showCheatToast('FRONTIER EXITED', 'WELCOME BACK TO VICE HORIZON');
     };
 
@@ -1930,6 +1977,12 @@ document.addEventListener('DOMContentLoaded', () => {
       document.documentElement.classList.add('is-arthur-boot');
       document.body.classList.add('is-arthur-mode');
       try { localStorage.setItem('fsb_arthur_mode', '1'); } catch (e) {}
+
+      const mountBtn = document.getElementById('drift-car-3d');
+      if (mountBtn) {
+        mountBtn.setAttribute('aria-label', 'Ride horse to next portfolio section');
+        mountBtn.setAttribute('title', 'Click to ride to next section');
+      }
 
       if (!arthurHudEl) {
         arthurHudEl = document.createElement('div');

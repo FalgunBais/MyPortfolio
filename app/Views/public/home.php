@@ -93,6 +93,11 @@ if ($credEnabled) {
         <stop offset="50%" stop-color="#ff985c"/>
         <stop offset="100%" stop-color="#38e8ff"/>
       </linearGradient>
+      <linearGradient id="trackSandGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#e8c284"/>
+        <stop offset="50%" stop-color="#d97706"/>
+        <stop offset="100%" stop-color="#b91c1c"/>
+      </linearGradient>
     </defs>
     <path id="track-road-curb" class="track-road-curb" d=""/>
     <path id="track-road-edges" class="track-road-edges" d=""/>
@@ -183,6 +188,77 @@ if ($credEnabled) {
         <rect x="16.8" y="16.5" width="2.2" height="7" rx="1" fill="#ff2e63"/>
         <rect x="16.8" y="36.5" width="2.2" height="7" rx="1" fill="#ff2e63"/>
       </svg>
+
+      <!-- Frontier Mustang & Outlaw Rider (Visible in 'arthur' RDR2 Mode) -->
+      <svg class="frontier-horse-svg" viewBox="0 0 120 60" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="horseCoatGrad" x1="24" y1="20" x2="96" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4e2411"/>
+            <stop offset="48%" stop-color="#8b451f"/>
+            <stop offset="82%" stop-color="#a8582a"/>
+            <stop offset="100%" stop-color="#5d2c15"/>
+          </linearGradient>
+          <linearGradient id="horseHighlight" x1="36" y1="23" x2="84" y2="37" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#d9a05b" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#4e2411" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Sandy Trail Ground Shadow -->
+        <ellipse cx="56" cy="33" rx="35" ry="12.5" fill="#170a03" opacity="0.58"/>
+
+        <!-- Articulated Galloping Hooves & Legs -->
+        <g id="horse-leg-bl" transform="translate(34 19)">
+          <rect x="-5" y="-2" width="11" height="4" rx="1.8" fill="#3a190b"/>
+          <circle cx="5.5" cy="0" r="2.2" fill="#160c07"/>
+        </g>
+        <g id="horse-leg-br" transform="translate(34 41)">
+          <rect x="-5" y="-2" width="11" height="4" rx="1.8" fill="#3a190b"/>
+          <circle cx="5.5" cy="0" r="2.2" fill="#160c07"/>
+        </g>
+        <g id="horse-leg-fl" transform="translate(74 18.5)">
+          <rect x="-4" y="-2" width="12" height="4" rx="1.8" fill="#471f0e"/>
+          <circle cx="7.5" cy="0" r="2.2" fill="#160c07"/>
+        </g>
+        <g id="horse-leg-fr" transform="translate(74 41.5)">
+          <rect x="-4" y="-2" width="12" height="4" rx="1.8" fill="#471f0e"/>
+          <circle cx="7.5" cy="0" r="2.2" fill="#160c07"/>
+        </g>
+
+        <!-- Flowing Dark Horse Tail -->
+        <path id="horse-tail" d="M27 30 C21 27, 14 25, 8 28.5 C13 30.5, 13 31.5, 8 33.5 C15 35.5, 22 33.5, 27 30 Z" fill="#1e0f09" stroke="#3c1e12" stroke-width="0.7"/>
+
+        <!-- Muscular Horse Barrel & Hindquarters (Top-Down) -->
+        <path d="M26 30 C26 21, 37 19, 50 19.5 C61 20, 72 20.5, 79 23.5 C83 25.5, 83 34.5, 79 36.5 C72 39.5, 61 40, 50 40.5 C37 41, 26 39, 26 30 Z" fill="url(#horseCoatGrad)" stroke="#2b1207" stroke-width="1"/>
+        <path d="M30 30 C32 23, 62 22.5, 76 26.5 C77.5 29, 77.5 31, 76 33.5 C62 37.5, 32 37, 30 30 Z" fill="url(#horseHighlight)"/>
+
+        <!-- Crimson Saddle Blanket with Brass Frontier Trim -->
+        <rect x="43" y="19.5" width="21" height="21" rx="3.2" fill="#881313" stroke="#d9a05b" stroke-width="0.9"/>
+        <!-- Western Leather Saddle -->
+        <path d="M46 22.5 C50 21, 59 21.5, 61 24.5 L61 35.5 C59 38.5, 50 39, 46 37.5 C44.5 33, 44.5 27, 46 22.5 Z" fill="#422110" stroke="#1f0d05" stroke-width="0.9"/>
+
+        <!-- Arched Neck & Sculpted Head -->
+        <path d="M74 24.5 L94 26 C100 26.5, 105 28, 105.5 30 C105 32, 100 33.5, 94 34 L74 35.5 Z" fill="url(#horseCoatGrad)" stroke="#2b1207" stroke-width="0.9"/>
+        <!-- White Forehead Blaze -->
+        <path d="M90 29 L102 29.3 L103 30 L102 30.7 L90 31 Z" fill="#f5ebd6" opacity="0.88"/>
+        <!-- Forward Ears -->
+        <path d="M84 25 L88 21.5 L89.5 25.5 Z" fill="#3a190b" stroke="#220e05" stroke-width="0.6"/>
+        <path d="M84 35 L88 38.5 L89.5 34.5 Z" fill="#3a190b" stroke="#220e05" stroke-width="0.6"/>
+        <!-- Dark Flowing Mane -->
+        <path d="M68 29 C74 26.8, 81 26.8, 87 28.5 C83 30.5, 76 31.2, 68 31 Z" fill="#1b0d07"/>
+
+        <!-- Reins & Bridle -->
+        <path d="M97 26.5 L62 24.5 M97 33.5 L62 35.5" stroke="#d9a05b" stroke-width="0.75" stroke-opacity="0.75"/>
+        <line x1="97" y1="26" x2="97" y2="34" stroke="#2b150b" stroke-width="1.3"/>
+
+        <!-- Outlaw Cowboy Rider (Shoulders, Duster Coat & Stetson Hat) -->
+        <ellipse cx="52.5" cy="30" rx="6.5" ry="9.8" fill="#2d1c12" stroke="#140a05" stroke-width="0.9"/>
+        <path d="M55 24 L59 25 L59 35 L55 36" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- Cowboy Hat Brim & Crown -->
+        <ellipse cx="54" cy="30" rx="6.4" ry="7.6" fill="#3b2315" stroke="#d9a05b" stroke-width="0.75"/>
+        <ellipse cx="54.2" cy="30" rx="3.8" ry="4.4" fill="#24130a" stroke="#120804" stroke-width="0.8"/>
+        <line x1="51.8" y1="30" x2="56.6" y2="30" stroke="#120804" stroke-width="0.9" stroke-linecap="round"/>
+      </svg>
     </div>
   </button>
 
@@ -238,6 +314,30 @@ if ($credEnabled) {
         <rect x="92.5" y="37.5" width="3" height="5.5" rx="1.2" fill="#e8f9ff"/>
         <rect x="16.8" y="16.5" width="2.2" height="7" rx="1" fill="#ff2e63"/>
         <rect x="16.8" y="36.5" width="2.2" height="7" rx="1" fill="#ff2e63"/>
+      </svg>
+
+      <!-- Frontier Posse Horse (Replaces Cop Car if Overdrive & Arthur are both active) -->
+      <svg class="frontier-posse-svg" viewBox="0 0 120 60" fill="none" aria-hidden="true">
+        <ellipse cx="56" cy="33" rx="35" ry="12.5" fill="#120803" opacity="0.62"/>
+        <g id="posse-leg-bl" transform="translate(34 19)">
+          <rect x="-5" y="-2" width="11" height="4" rx="1.8" fill="#181210"/>
+        </g>
+        <g id="posse-leg-br" transform="translate(34 41)">
+          <rect x="-5" y="-2" width="11" height="4" rx="1.8" fill="#181210"/>
+        </g>
+        <g id="posse-leg-fl" transform="translate(74 18.5)">
+          <rect x="-4" y="-2" width="12" height="4" rx="1.8" fill="#1f1714"/>
+        </g>
+        <g id="posse-leg-fr" transform="translate(74 41.5)">
+          <rect x="-4" y="-2" width="12" height="4" rx="1.8" fill="#1f1714"/>
+        </g>
+        <path d="M27 30 C20 27, 13 26, 8 29 C13 31, 13 32, 8 34 C15 35, 22 33, 27 30 Z" fill="#0d0a09"/>
+        <path d="M26 30 C26 21, 37 19, 50 19.5 C61 20, 72 20.5, 79 23.5 C83 25.5, 83 34.5, 79 36.5 C72 39.5, 61 40, 50 40.5 C37 41, 26 39, 26 30 Z" fill="#231c1a" stroke="#0c0807" stroke-width="1"/>
+        <rect x="43" y="19.5" width="21" height="21" rx="3.2" fill="#1e3a5f" stroke="#d9a05b" stroke-width="0.9"/>
+        <path d="M74 24.5 L94 26 C100 26.5, 105 28, 105.5 30 C105 32, 100 33.5, 94 34 L74 35.5 Z" fill="#231c1a" stroke="#0c0807" stroke-width="0.9"/>
+        <ellipse cx="53.5" cy="30" rx="6.2" ry="7.4" fill="#1a120d" stroke="#d9a05b" stroke-width="0.8"/>
+        <ellipse cx="53.8" cy="30" rx="3.6" ry="4.2" fill="#0d0806"/>
+        <circle cx="64" cy="24" r="2.2" fill="#fbbf24"/>
       </svg>
     </div>
   </div>
